@@ -1,0 +1,191 @@
+/* Smash the Slab. Layer order: rays (0) < title (1) < slab canvas (2) < dust (3) < HUD (4) < sheets (70). */
+
+body[data-page='smash'] { overflow: hidden; overscroll-behavior: none; }
+body[data-tone='theme'] { --hdr-fg: var(--fg); --hdr-bg: var(--bg); }
+
+.loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--maroon) var(--grain); color: var(--blush); transition: clip-path 0.9s var(--ease), visibility 0s 0.9s; clip-path: inset(0); }
+.loader .logo { width: min(46vw, 260px); height: 150px; }
+.ready .loader { clip-path: inset(0 0 100% 0); visibility: hidden; }
+
+.arena {
+  position: fixed; inset: 0; overflow: hidden;
+  background: var(--bg) var(--grain);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
+  --cy: 47%; /* vertical centre of the slab */
+}
+
+.torch-at { position: absolute; left: 50%; top: var(--cy); width: 2px; height: 2px; pointer-events: none; } /* where the torches point in dark mode */
+
+/* Shockwave: thin rings that keep travelling outward from the slab. */
+@property --ring { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.rings {
+  position: absolute; left: 50%; top: var(--cy); width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; border-radius: 50%; pointer-events: none;
+  background: repeating-radial-gradient(circle, transparent var(--ring), transparent calc(var(--ring) + 7.4vmin), var(--deep) calc(var(--ring) + 7.4vmin), var(--deep) calc(var(--ring) + 8.6vmin));
+  -webkit-mask: radial-gradient(circle, #000 0 22%, transparent 46%); mask: radial-gradient(circle, #000 0 22%, transparent 46%);
+  opacity: 0.75; animation: ripple 2.6s linear infinite;
+}
+@keyframes ripple { to { --ring: 8.6vmin; } }
+.lite .rings { animation: none; }
+
+.flash { position: absolute; inset: 0; background: var(--blush); opacity: 0; pointer-events: none; z-index: 3; }
+
+/* Title split across the diagonal: one word top-left, the rest bottom-right, slab between them. */
+.title { position: absolute; inset: 0; z-index: 1; margin: 0; pointer-events: none; font-family: var(--f-display); font-weight: 800; text-transform: uppercase; color: var(--fg); font-size: min(12.4vw, 25svh); line-height: 0.9; letter-spacing: -0.04em; }
+.title span { position: absolute; white-space: nowrap; }
+.title__a { left: clamp(14px, 3.2vw, 60px); top: calc(var(--hdr-h) + 5svh); }
+.title__b { right: clamp(14px, 3.2vw, 60px); bottom: 19svh; color: var(--ink); }
+.lang-hi .title { font-family: var(--f-head); font-weight: 700; font-size: min(17vw, 30svh); letter-spacing: 0; line-height: 1.05; }
+
+#game, #fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+#game { z-index: 2; cursor: none; outline: none; touch-action: none; }
+#game.aim { cursor: crosshair; }
+#game:focus-visible { outline: 2px dashed var(--fg); outline-offset: -10px; }
+#fx { z-index: 3; pointer-events: none; }
+@media (hover: none) { #game { cursor: default; } }
+
+/* 2D stand-in when WebGL is not available */
+.flat { position: absolute; left: 50%; top: var(--cy); z-index: 2; width: min(30svh, 58vw); aspect-ratio: 0.5; transform: translate(-50%, -50%) rotate(-5deg); border-radius: 6px; overflow: hidden; box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); cursor: pointer; }
+.flat img, .flat canvas { position: absolute; left: 50%; top: 50%; width: 200%; height: 50%; max-width: none; transform: translate(-50%, -50%) rotate(90deg); object-fit: cover; }
+.no-webgl #game { display: none; }
+
+/* The wiping cloth */
+.hand { position: absolute; left: 0; top: 0; z-index: 3; width: clamp(110px, 17svh, 190px); pointer-events: none; opacity: 0; will-change: transform; filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.3)); }
+.hand svg { display: block; width: 100%; height: auto; overflow: visible; }
+.hand__cloth { fill: #f4d35e; stroke: #c9a227; stroke-width: 3; }
+.hand__fold { fill: none; stroke: #c9a227; stroke-width: 2.5; stroke-linecap: round; opacity: 0.7; }
+.hand__hem { fill: none; stroke: #c9a227; stroke-width: 1.6; stroke-dasharray: 5 5; opacity: 0.8; } /* stitched edge */
+.hand__skin { fill: #c58a62; }
+.hand__line { fill: none; stroke: #9a6442; stroke-width: 2.5; stroke-linecap: round; }
+.hand__nail { fill: #e7b995; }
+.hand__cuff { fill: var(--maroon); }
+
+/* The slab talks back: its lines sit in the lower right, beside the weapon dock */
+.bubble {
+  position: absolute; z-index: 4; left: calc(50% + 336px); bottom: 34px; max-width: min(21em, calc(50vw - 352px)); pointer-events: none; opacity: 0;
+  padding: 13px 18px 9px; border-radius: 20px 20px 20px 4px; background: var(--blush); color: var(--charcoal);
+  font-family: var(--f-head); font-weight: 500; font-size: clamp(19px, 1.5vw, 25px); line-height: 1.02; text-transform: uppercase; letter-spacing: 0.01em; text-wrap: balance;
+  box-shadow: 0 16px 30px -16px rgb(0 0 0 / 0.5);
+}
+.bubble:empty { display: none; }
+.lang-hi .bubble { line-height: 1.25; }
+
+/* Pistol sight: double ring with four wedges, all black, a faint pale halo so it still shows on black stone */
+.reticle { position: absolute; left: 0; top: 0; z-index: 4; width: 50px; height: 50px; margin: -25px 0 0 -25px; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+.reticle svg { display: block; width: 100%; height: 100%; fill: none; stroke: #000; filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.75)); }
+.reticle .wedge { fill: #000; stroke: none; }
+.arena[data-weapon='gun'] .reticle { opacity: 1; }
+.arena[data-weapon='bolt'] #game { cursor: crosshair; }
+
+.hint {
+  position: absolute; left: 50%; top: calc(var(--cy) + 17svh); transform: translateX(-50%); z-index: 4; pointer-events: none;
+  font-family: var(--f-head); font-weight: 500; font-size: 22px; line-height: 1; text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 9px 18px 5px; border-radius: 99px; background: var(--ink); color: var(--blush);
+  animation: nudge 1.3s ease-in-out infinite; transition: opacity 0.3s;
+}
+.playing .hint { opacity: 0; }
+@keyframes nudge { 50% { transform: translateX(-50%) translateY(-7px); } }
+
+.toast {
+  position: absolute; left: 50%; top: calc(var(--hdr-h) + 22px); z-index: 5; transform: translateX(-50%) rotate(-3deg) scale(0.6); opacity: 0; pointer-events: none;
+  max-width: 92vw; padding: 12px 26px 7px; border-radius: 99px; background: var(--accent); color: var(--accent-ink);
+  font-family: var(--f-head); font-weight: 600; font-size: clamp(22px, 2.6vw, 36px); line-height: 1; text-transform: uppercase; text-align: center; white-space: nowrap;
+}
+
+/* ---------- HUD: counter bottom-left, weapons bottom-centre, progress along the bottom edge ---------- */
+.hud { position: absolute; left: clamp(14px, 3.2vw, 60px); bottom: 34px; z-index: 4; display: grid; gap: 6px; pointer-events: none; }
+.hud__level { font-family: var(--f-head); font-weight: 500; font-size: clamp(20px, 1.6vw, 26px); line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; }
+.hud__level b { font-weight: 500; }
+.hud__count { display: flex; align-items: center; gap: 12px; }
+.plus { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-family: var(--f-head); font-weight: 600; font-size: 22px; line-height: 1; padding-top: 3px; opacity: 0; transform: scale(0.5); }
+.odo { display: flex; height: 62px; padding: 0 22px; border-radius: 16px; background: var(--ink); color: var(--blush); overflow: hidden; font-family: var(--f-display); font-weight: 800; font-size: 36px; line-height: 62px; letter-spacing: 0.02em; }
+.odo__d { height: 62px; overflow: hidden; }
+.odo__d span { display: block; transition: transform 0.28s var(--ease); }
+.odo__d b { display: block; height: 62px; font-weight: 800; }
+.hud__goal { font-family: var(--f-head); font-weight: 500; font-size: 17px; line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; z-index: 4; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.bar i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform 0.3s; }
+
+/* Name of the slab under attack, sitting on top of the weapon dock */
+.dockname { position: absolute; left: 50%; bottom: 122px; transform: translateX(-50%); z-index: 5; pointer-events: none; white-space: nowrap; padding: 7px 16px 4px; border-radius: 99px; background: var(--blush); color: var(--charcoal); font-family: var(--f-head); font-weight: 600; font-size: clamp(19px, 1.5vw, 24px); line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; }
+.dockname:empty { display: none; }
+.arsenal { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 5; display: flex; gap: 10px; padding: 8px; border-radius: 22px; background: color-mix(in srgb, var(--ink) 86%, transparent); box-shadow: 0 18px 34px -18px rgb(0 0 0 / 0.7); }
+.arsenal button { display: grid; justify-items: center; gap: 2px; width: 70px; padding: 9px 4px 6px; border-radius: 15px; color: var(--blush); transition: background 0.2s, color 0.2s, transform 0.25s var(--ease); }
+.arsenal svg { width: 34px; height: 34px; }
+.arsenal span { font-family: var(--f-head); font-weight: 500; font-size: 15px; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; }
+.arsenal button:hover { transform: translateY(-3px); }
+.arsenal button[aria-checked='true'] { background: var(--blush); color: var(--charcoal); } /* fixed colours: some themes have a dark accent */
+.lang-hi .arsenal span { line-height: 1.2; }
+.arsenal button { position: relative; overflow: hidden; }
+.arsenal .ammo { position: absolute; top: 4px; right: 7px; font-family: var(--f-head); font-weight: 600; font-size: 15px; line-height: 1; opacity: 0.85; }
+.arsenal .cool { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #ffb020; transform: scaleX(0); transform-origin: left; }
+.arsenal button.is-out svg, .arsenal button.is-out span { opacity: 0.4; }
+/* Weapons still to be earned: dimmed, with a padlock and the number of hits that opens them */
+.arsenal .lock { display: none; position: absolute; left: 50%; top: 11px; width: 20px; height: 20px; margin-left: -10px; }
+.arsenal button.is-locked { cursor: not-allowed; }
+.arsenal button.is-locked > svg:first-child, .arsenal button.is-locked span { opacity: 0.25; }
+.arsenal button.is-locked .lock { display: block; }
+.arsenal button.is-locked .ammo { opacity: 1; color: var(--accent); }
+.hud__slab { opacity: 0.85; margin-left: 6px; }
+.hud__slab::before { content: '· '; }
+
+.tools { position: absolute; right: var(--pad); top: calc(var(--hdr-h) + 18px); z-index: 5; display: grid; justify-items: end; gap: 10px; color: var(--fg); }
+#sound[aria-pressed='false'] .waves { display: none; }
+.tools__who { font-family: var(--f-head); font-weight: 500; font-size: 17px; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+
+body[data-page='smash'] .corner { display: none; } /* the HUD owns the corners here */
+
+/* ---------- Sheets: entry form and coupon ---------- */
+.sheet { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: calc(var(--hdr-h) + 12px) 14px 14px; overflow-y: auto; background: color-mix(in srgb, var(--charcoal) 62%, transparent); backdrop-filter: blur(5px); }
+.sheet[hidden] { display: none; }
+.card {
+  width: min(100%, 520px); display: grid; gap: 16px; padding: clamp(22px, 4vw, 40px);
+  background: var(--blush) var(--grain); color: var(--maroon); border-radius: 28px;
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6);
+}
+.card__title { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(25px, 4.4vw, 38px); line-height: 1.04; letter-spacing: -0.025em; }
+.lang-hi .card__title { font-family: var(--f-head); font-weight: 700; font-size: clamp(34px, 6vw, 50px); letter-spacing: 0; line-height: 1.15; }
+.card__body { font-size: 16px; line-height: 1.5; }
+.card .field { display: grid; gap: 2px; }
+.card .field > span { font-family: var(--f-head); font-weight: 500; font-size: 17px; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.03em; }
+.card .field input { width: 100%; background: transparent; color: var(--charcoal); font: inherit; font-size: 18px; border: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--maroon) 55%, transparent); border-radius: 0; padding: 6px 0 8px; }
+.card .field input:focus { outline: none; border-bottom-color: var(--maroon); box-shadow: 0 1.5px 0 var(--maroon); }
+.card .check { display: flex; gap: 11px; align-items: flex-start; font-size: 14px; line-height: 1.45; cursor: pointer; }
+.card .check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #3e1518; }
+.card .form__msg { min-height: 1.3em; font-size: 15px; color: #a02a17; }
+.card .btn--accent { background: var(--maroon); color: var(--blush); min-height: 56px; font-size: 25px; }
+.card__rules { font-size: 13.5px; line-height: 1.45; opacity: 0.78; }
+.card__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card__actions .btn { padding-inline: 12px; font-size: 20px; }
+.card__link { justify-self: center; font-family: var(--f-head); font-weight: 500; font-size: 19px; text-transform: uppercase; letter-spacing: 0.04em; }
+.coupon__label { margin-top: 6px; }
+.coupon { white-space: nowrap; font-family: var(--f-display); font-weight: 800; font-size: clamp(25px, 7.4vw, 42px); line-height: 1; letter-spacing: 0.04em; padding: 20px 12px; text-align: center; border: 2px dashed var(--maroon); border-radius: 16px; user-select: all; -webkit-user-select: all; }
+.coupon__valid { font-family: var(--f-head); font-weight: 500; font-size: 21px; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; text-align: center; }
+.card--win { text-align: center; }
+.sheet--win { background: color-mix(in srgb, var(--charcoal) 35%, transparent); }
+
+@media (max-width: 900px) {
+  .arena { --cy: 41%; }
+  .title { font-size: min(19vw, 12svh); line-height: 0.86; }
+  .title .title__b { bottom: 30svh; white-space: normal; width: min-content; text-align: right; } /* "THE / SLAB" on two lines so it fits a phone */
+  .lang-hi .title { font-size: min(26vw, 15svh); }
+  .bubble { left: var(--pad); right: var(--pad); bottom: 254px; max-width: none; text-align: center; border-radius: 16px; font-size: 18px; }
+  .hud__slab { display: none; }
+  .hint { top: calc(var(--cy) + 15svh); }
+  .dockname { bottom: 160px; font-size: 17px; padding: 6px 13px 3px; }
+  .hud { left: 0; right: 0; bottom: 194px; justify-items: center; grid-template-columns: auto auto auto; justify-content: center; align-items: center; gap: 10px; }
+  .hud__count { order: 0; }
+  .odo { height: 44px; padding: 0 14px; border-radius: 12px; font-size: 25px; line-height: 44px; }
+  .odo__d, .odo__d b { height: 44px; }
+  .plus { position: absolute; right: 14px; bottom: 2px; width: 40px; height: 40px; }
+  .hud__level, .hud__goal { font-size: 16px; }
+  .arsenal { bottom: 16px; display: grid; grid-template-columns: repeat(4, 70px); gap: 4px 6px; padding: 6px; border-radius: 18px; } /* eight weapons: two rows of four */
+  .arsenal .lock { top: 8px; width: 17px; height: 17px; margin-left: -8.5px; }
+  .arsenal button { width: 70px; padding: 7px 2px 4px; }
+  .arsenal svg { width: 28px; height: 28px; }
+  .arsenal span { font-size: 13.5px; }
+  .tools { top: calc(var(--hdr-h) + 8px); grid-auto-flow: column; align-items: center; gap: 12px; } /* "Not you?" beside the sound button, clear of the title */
+  .tools__who { order: -1; }
+  .title__a { top: calc(var(--hdr-h) + 56px); }
+  .card__actions { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,13 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "genquartz",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server/dev.mjs"
+      ],
+      "port": 3000
+    }
+  ]
+}

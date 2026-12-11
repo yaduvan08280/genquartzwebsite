@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>GenQuartz | Quartz slabs for Indian homes</title>
+  <meta name="description" content="GenQuartz is the India-focused quartz brand from Levanto Quartz. 37 slab designs in 5 collections, from our base in Jaipur." />
+  <meta name="theme-color" content="#AE636A" />
+  <meta property="og:title" content="GenQuartz | Quartz slabs for Indian homes" />
+  <meta property="og:description" content="37 quartz slab designs in 5 collections. A Levanto Quartz brand, from Jaipur." />
+  <meta property="og:image" content="/brand/icon-512.png" />
+  <link rel="icon" href="/favicon.png" />
+  <link rel="preload" as="image" href="/brand/grain.png" />
+  <script>try { if (localStorage.getItem('gq.mode') === 'dark') document.documentElement.classList.add('noir'); } catch (e) {}</script>
+  <script type="module" src="/src/home.js"></script>
+</head>
+<body data-page="home" data-tone="theme">
+  <div class="loader" id="loader" aria-hidden="true"><span class="logo logo--mark"></span></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <button class="nexttab" id="nextTab" type="button" data-i18n-aria="slabs.next">
+        <svg viewBox="0 0 40 52" aria-hidden="true"><rect x="9" y="4" width="22" height="36" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 30l6-9 3 4 4-7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 46c6 3 20 3 26 0m-4-3 4 3-3 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+
+  <main id="main">
+    <!-- Hero: the slab stands inside the headline -->
+    <section class="hero" id="top" data-snap data-tone="theme" data-torch="top" data-torch-wide data-torch-at="#heroSlot">
+      <h1 class="hero__h hero__h--back" data-i18n-html="hero.h">Quartz for kitchens that cook</h1>
+      <div class="hero__h hero__h--front" aria-hidden="true" data-i18n-html="hero.h"></div>
+      <div class="hero__h hero__h--line" aria-hidden="true" data-i18n-html="hero.h"></div>
+      <div class="hero__slot" id="heroSlot" data-lit><img class="fallback" alt="" /></div>
+      <p class="hero__sub" data-i18n="hero.sub">Haldi, chai and heavy hands welcome</p>
+      <p class="hero__now" id="heroNow"></p>
+      <a class="badge" href="#slabs" aria-label="Scroll to the slabs">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs><path id="badgePath" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" /></defs>
+          <text><textPath href="#badgePath" id="badgeText" textLength="286" data-i18n="hero.badge"></textPath></text>
+        </svg>
+        <i></i>
+      </a>
+    </section>
+
+    <!-- Slab showcase -->
+    <section class="slabs" id="slabs" data-snap data-tone="theme" aria-live="polite" data-torch="sides" data-torch-at="#frame">
+      <div class="chips" id="chips" role="tablist" data-i18n-aria="slabs.pick"></div>
+      <div class="slabs__left">
+        <p class="label slabs__eyebrow" data-i18n="slabs.eyebrow">Discover our slabs</p>
+        <h2 class="slabs__name" id="slabName"></h2>
+        <p class="slabs__meta" id="slabMeta"></p>
+        <div class="slabs__sizes">
+          <p class="label" data-i18n="slabs.sizes">Available sizes</p>
+          <ul id="slabSizes"></ul>
+        </div>
+      </div>
+      <div class="frame" id="frame" data-lit><img class="fallback" alt="" /></div>
+      <div class="slabs__right">
+        <h3 class="slabs__tag" id="slabTag"></h3>
+        <p class="slabs__desc" id="slabDesc"></p>
+        <dl class="spec">
+          <div><dt data-i18n="spec.code">Code</dt><dd id="specCode"></dd></div>
+          <div><dt data-i18n="spec.collection">Collection</dt><dd id="specCollection"></dd></div>
+          <div><dt data-i18n="spec.thickness">Thickness</dt><dd id="specThickness"></dd></div>
+          <div><dt data-i18n="spec.sizes">Slab sizes</dt><dd data-i18n="spec.sizesVal">3 sizes</dd></div>
+        </dl>
+        <a class="btn btn--accent slabs__cta" id="slabCta" target="_blank" rel="noopener" data-i18n="slabs.cta">Enquire on WhatsApp</a>
+      </div>
+      <div class="pager">
+        <span class="pager__count label" id="slabCount">1/37</span>
+        <div class="pager__row">
+          <button class="pager__btn" id="slabPrev" type="button" data-i18n-aria="slabs.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+          <strong class="pager__name" id="pagerName"></strong>
+          <button class="pager__btn" id="slabNext" type="button" data-i18n-aria="slabs.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- About: blush -->
+    <section class="about" id="about" data-tone="blush">
+      <div class="about__say" data-snap data-torch="top-right">
+        <p class="label about__eyebrow" data-i18n="about.eyebrow">About GenQuartz</p>
+        <h2 class="statement" data-i18n-html="about.statement"></h2>
+      </div>
+      <div class="about__who" data-snap data-torch="low">
+      <div class="about__grid">
+        <figure class="about__photo">
+          <img src="/brand/kitchen.webp" alt="Kitchen island with a waterfall edge in white veined quartz" loading="lazy" width="960" height="1194" />
+          <figcaption class="label" data-i18n="spaces.photo">From the Levanto Quartz catalogue</figcaption>
+        </figure>
+        <div class="about__cols">
+          <p data-i18n="about.c1"></p>
+          <p data-i18n="about.c2"></p>
+        </div>
+      </div>
+      <hr class="rule" />
+      </div>
+    </section>
+
+    <!-- Charcoal sections -->
+    <div class="dark" data-tone="charcoal">
+      <section class="spaces" id="spaces" data-snap data-torch="left" data-torch-at=".spaces__top">
+        <div class="spaces__top">
+        <div class="spaces__head">
+          <h2 class="spaces__title" data-i18n-html="spaces.title"></h2>
+          <p class="spaces__lead" data-i18n="spaces.lead"></p>
+        </div>
+        <div class="films" id="films">
+          <figure class="film film--lead"><video muted loop playsinline preload="none" data-src="/spaces/video/white-island.mp4" aria-hidden="true"></video><figcaption data-i18n="spaces.f1"></figcaption></figure>
+          <figure class="film "><video muted loop playsinline preload="none" data-src="/spaces/video/kitchen-dining.mp4" aria-hidden="true"></video><figcaption data-i18n="spaces.f2"></figcaption></figure>
+          <figure class="film "><video muted loop playsinline preload="none" data-src="/spaces/video/white-counter.mp4" aria-hidden="true"></video><figcaption data-i18n="spaces.f3"></figcaption></figure>
+        </div>
+        </div>
+        <div class="gallery" data-snap="hdr" data-torch="corners">
+          <figure class="shot shot--lead"><img src="/spaces/kitchen-island-900.webp" srcset="/spaces/kitchen-island-900.webp 900w, /spaces/kitchen-island-1800.webp 1800w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" /><figcaption data-i18n="spaces.kitchen"></figcaption></figure>
+          <figure class="shot "><img src="/spaces/kitchen-sink-900.webp" srcset="/spaces/kitchen-sink-900.webp 900w, /spaces/kitchen-sink-1800.webp 1800w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" /><figcaption data-i18n="spaces.worktop"></figcaption></figure>
+          <figure class="shot "><img src="/spaces/vanity-900.webp" srcset="/spaces/vanity-900.webp 900w, /spaces/vanity-1800.webp 1800w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" /><figcaption data-i18n="spaces.vanity"></figcaption></figure>
+          <figure class="shot shot--wide"><img src="/spaces/dining-900.webp" srcset="/spaces/dining-900.webp 900w, /spaces/dining-1800.webp 1800w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" /><figcaption data-i18n="spaces.table"></figcaption></figure>
+          <figure class="shot shot--wide"><img src="/spaces/feature-wall-900.webp" srcset="/spaces/feature-wall-900.webp 900w, /spaces/feature-wall-1800.webp 1800w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" /><figcaption data-i18n="spaces.wall"></figcaption></figure>
+          <figure class="shot "><img src="/spaces/kitchen-warm-900.webp" srcset="/spaces/kitchen-warm-900.webp 900w, /spaces/kitchen-warm-1800.webp 1800w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" /><figcaption data-i18n="spaces.kitchen2"></figcaption></figure>
+          <figure class="shot "><img src="/spaces/countertop-900.webp" srcset="/spaces/countertop-900.webp 900w, /spaces/countertop-1800.webp 1800w" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" /><figcaption data-i18n="spaces.counter"></figcaption></figure>
+        </div>
+        <p class="spaces__note" data-i18n="spaces.note"></p>
+      </section>
+
+      <section class="diff" id="difference" data-snap data-torch="cross">
+        <h2 class="diff__title" data-i18n="diff.title">The quartz difference</h2>
+        <ul class="diff__grid" id="diffGrid"></ul>
+      </section>
+
+      <section class="zero" id="zero-silica" data-snap data-torch="sides">
+        <div class="zero__seal" aria-hidden="true">
+          <svg viewBox="0 0 200 200">
+            <defs><path id="sealPath" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0" /></defs>
+            <text><textPath href="#sealPath" textLength="486" data-i18n="zero.seal"></textPath></text>
+            <circle cx="100" cy="100" r="58" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <path d="M100 132V96m0 0c0-16-10-24-26-24 0 16 10 24 26 24Zm0 12c0-13 8-20 22-20 0 13-8 20-22 20Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="zero__copy">
+          <p class="label zero__kicker" data-i18n="zero.kicker"></p>
+          <h2 class="zero__title" data-i18n-html="zero.title"></h2>
+          <p class="zero__body" data-i18n="zero.body"></p>
+        </div>
+      </section>
+
+      <section class="wall" id="wall" aria-hidden="true"></section>
+
+      <section class="teaser" data-snap="hdr" data-torch="top-pair">
+        <div class="teaser__rays" aria-hidden="true"></div>
+        <p class="label teaser__kicker" data-i18n="teaser.kicker"></p>
+        <h2 class="teaser__title" data-i18n-html="teaser.title"></h2>
+        <p class="teaser__body" data-i18n="teaser.body"></p>
+        <a class="btn btn--accent" href="/smash" data-i18n="teaser.cta">Smash the slab</a>
+      </section>
+
+      <section class="enq" id="enquire" data-snap data-torch="low">
+        <div class="enq__intro">
+          <h2 class="enq__title" data-i18n-html="enq.title"></h2>
+          <p class="enq__lead" data-i18n="enq.lead"></p>
+          <p class="label enq__or" data-i18n="enq.or"></p>
+          <a class="btn btn--line" id="enqWa" target="_blank" rel="noopener" data-i18n="enq.wa">Chat on WhatsApp</a>
+        </div>
+        <form class="form" id="enqForm" novalidate>
+          <label class="field"><span data-i18n="enq.name">Your name</span><input name="name" autocomplete="name" required maxlength="80" /></label>
+          <label class="field"><span data-i18n="enq.phone">Phone number</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required maxlength="16" /></label>
+          <label class="field"><span data-i18n="enq.city">City</span><input name="city" autocomplete="address-level2" required maxlength="60" /></label>
+          <label class="field"><span data-i18n="enq.slab">Slab you like (optional)</span><select name="slab" id="enqSlab"></select></label>
+          <label class="field field--wide"><span data-i18n="enq.message">What are you building? (optional)</span><textarea name="message" rows="2" maxlength="600"></textarea></label>
+          <label class="check field--wide"><input type="checkbox" name="consent" required /><span data-i18n="enq.consent"></span></label>
+          <p class="form__msg field--wide" id="enqMsg" role="status"></p>
+          <button class="btn btn--accent field--wide" type="submit" data-i18n="enq.send">Send enquiry</button>
+        </form>
+      </section>
+
+      <div class="end" data-snap data-torch="top">
+      <div class="marquee" aria-hidden="true"><div class="marquee__track" id="marquee"></div></div>
+
+      <footer class="foot">
+        <div class="foot__brand"><span class="logo"></span><p data-i18n="foot.brand">A Levanto Quartz brand</p></div>
+        <div class="foot__col"><p class="label" data-i18n="foot.visit">Visit us</p><p id="footAddress"></p></div>
+        <div class="foot__col"><p class="label" data-i18n="foot.talk">Talk to us</p><p><a id="footPhone"></a><br /><a id="footEmail"></a></p></div>
+        <div class="foot__col"><p class="label" data-i18n="foot.follow">Follow</p><p class="foot__social" id="footSocial"></p></div>
+        <p class="foot__legal"><span data-i18n="foot.rights"></span> <a href="/privacy" data-i18n="foot.privacy">Privacy</a> <a id="footSite"></a></p>
+      </footer>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,102 @@
+/* Dark cinema mode. The colourful site is the default; this is switched on by the round button at the
+   left of the header (class "noir" on <html>). Everything goes black and white with a warm, slightly
+   yellow vintage tint, torches light the slab, and photos and films return to colour under the pointer. */
+
+html.noir {
+  --maroon: #0c0b0a;
+  --blush: #efe6d2;      /* aged paper */
+  --charcoal: #0a0a09;
+  --bg: #151412;
+  --deep: #0b0a09;
+  --accent: #e3cf98;     /* faded brass yellow */
+  --accent-ink: #12110f;
+  --fg: #cfc6b3;
+  --ink: #f6eeda;        /* in this mode "ink" is the brightest tone, since the page behind it is black */
+  color-scheme: dark;
+}
+.noir body[data-tone] { --hdr-fg: var(--blush); --hdr-bg: #0e0d0c; }
+.noir body[data-tone] .corner .chip { color: var(--accent); }
+
+/* Places where the bright "ink" would land on a bright surface */
+.noir .chip-btn[aria-selected='true'] { color: #0c0b0a; }
+.noir .odo { color: #0c0b0a; }
+.noir .hint { background: #0a0a09; color: #efe6d2; box-shadow: inset 0 0 0 1px rgb(239 230 210 / 0.35); }
+.noir .arsenal { background: rgb(10 10 9 / 0.88); box-shadow: inset 0 0 0 1px rgb(239 230 210 / 0.22), 0 18px 34px -18px #000; }
+.noir .arsenal .cool { background: #e3cf98; }
+
+/* Sections that carried their own colours */
+.noir .about { --blush: #1b1917; --maroon: #efe6d2; }
+.noir .dark { --pink: #dcc891; }
+.noir .zero__seal, .noir .zero__kicker, .noir .zero__title, .noir .form__msg.ok { color: #dcc891; }
+.noir .check input { accent-color: #dcc891; }
+
+/* Photos, films and the slab itself: black and white until the pointer is on them */
+.noir .film video { filter: grayscale(1) sepia(0.3) contrast(1.08) brightness(0.9); transition: filter 0.6s, opacity 0.8s; }
+.noir .shot img { filter: grayscale(1) sepia(0.3) contrast(1.08) brightness(0.9); transition: filter 0.6s, transform 1.4s var(--ease); }
+.noir .about__photo img, .noir .wall__row img, .noir .fallback, .noir .flat img { filter: grayscale(1) sepia(0.3) contrast(1.08) brightness(0.9); transition: filter 0.6s; }
+.noir .film:hover video, .noir .shot:hover img, .noir .about__photo:hover img, .noir .wall__row img:hover { filter: none; }
+.noir #stage { filter: grayscale(1) sepia(0.22) contrast(1.05); transition: filter 0.5s; }
+.noir.slab-lit #stage { filter: none; }
+/* The game keeps a little colour, like a hand-tinted film, so the sauces can still be told apart */
+.noir #game, .noir #fx { filter: grayscale(0.72) sepia(0.22); }
+
+/* ---------- The switch ---------- */
+.hdr__mode { padding: 0; transition: background 0.3s, color 0.3s, transform 0.35s var(--ease); }
+.hdr__mode svg { width: 22px; height: 22px; }
+.hdr__mode .sun { display: none; }
+.hdr__mode:hover { transform: rotate(-14deg) scale(1.06); }
+.noir .hdr__mode { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.noir .hdr__mode .sun { display: block; }
+.noir .hdr__mode .moon { display: none; }
+
+/* The cut to black that covers the change of mode */
+.modecut { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.75s ease; }
+.modecut.is-on { opacity: 1; transition-duration: 0.26s; }
+
+/* ---------- Darkness with a pool of light on whatever the torches point at ---------- */
+.noirfx, .torches { position: fixed; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; }
+.noirfx { z-index: 45; }
+.torches { z-index: 62; transition: opacity 0.3s; }
+.noir .noirfx, .noir .torches { visibility: visible; }
+.menu-open .torches { opacity: 0; }
+.noirfx__shade {
+  position: absolute; left: 0; top: 0; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; will-change: transform;
+  background:
+    radial-gradient(circle 15vmax at center, rgb(255 232 178 / 0.1), transparent 100%),
+    radial-gradient(circle 62vmax at center, transparent 0, transparent 27%, rgb(0 0 0 / 0.58) 100%);
+  opacity: 0.5; transition: opacity 0.9s, transform 0.35s ease-out;
+}
+html[data-torch]:not([data-torch='']) .noirfx__shade { opacity: 1; }
+body[data-page='smash'] .noirfx__shade { opacity: 0.6; }
+
+/* ---------- Torches. Each sits at its lens; script places it and turns it to face the target. ---------- */
+.torch { position: absolute; left: 0; top: 0; width: 0; height: 0; --k: 1; }
+.torch__slide { position: absolute; left: 0; top: 0; transform: translateX(calc(-340px * var(--k))); transition: transform 0.34s ease-in; } /* pulls back quickly, comes out slowly */
+.torch__sway { position: absolute; left: 0; top: 0; transform-origin: calc(-230px * var(--k)) 0; animation: torch-sway 7s ease-in-out infinite alternate; }
+.torch__body { position: absolute; right: -4px; top: 0; width: calc(230px * var(--k)); max-width: none; height: auto; transform: translateY(-50%); filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.65)); }
+.torch.is-flip .torch__body { transform: translateY(-50%) scaleY(-1); }
+.torch__beam {
+  position: absolute; left: 0; top: 0; width: var(--len, 900px); height: var(--len, 900px); transform: translateY(-50%); opacity: 0; transition: opacity 0.3s;
+  background: conic-gradient(from 74deg at 0 50%, rgb(255 238 196 / 0) 0deg, rgb(255 238 196 / 0.3) 10deg, rgb(255 242 210 / 0.44) 16deg, rgb(255 238 196 / 0.3) 22deg, rgb(255 238 196 / 0) 32deg, rgb(255 238 196 / 0) 360deg);
+  -webkit-mask: radial-gradient(circle at 0 50%, #000 0, rgb(0 0 0 / 0.5) 46%, transparent 72%); mask: radial-gradient(circle at 0 50%, #000 0, rgb(0 0 0 / 0.5) 46%, transparent 72%);
+}
+.torch__glow { position: absolute; left: -56px; top: -56px; width: 112px; height: 112px; border-radius: 50%; opacity: 0; transition: opacity 0.3s; background: radial-gradient(circle, rgb(255 246 220 / 0.95) 0, rgb(255 236 190 / 0.28) 34%, transparent 70%); }
+.torch.is-on .torch__slide { transform: none; transition: transform 0.95s cubic-bezier(0.3, 1.25, 0.4, 1); }
+.torch.is-on .torch__beam { opacity: 1; transition: opacity 0.22s 0.72s; animation: torch-flicker 6s 1.2s linear infinite; }
+.torch.is-on .torch__glow { opacity: 1; transition: opacity 0.22s 0.72s; }
+/* A broader beam, used on the hero so the whole slab stands in the light */
+.torch.is-wide .torch__beam {
+  background: conic-gradient(from 58deg at 0 50%, rgb(255 238 196 / 0) 0deg, rgb(255 238 196 / 0.26) 16deg, rgb(255 242 210 / 0.42) 32deg, rgb(255 238 196 / 0.26) 48deg, rgb(255 238 196 / 0) 64deg, rgb(255 238 196 / 0) 360deg);
+}
+@keyframes torch-sway { from { transform: rotate(-1.1deg); } to { transform: rotate(1.3deg); } }
+@keyframes torch-flicker { 0%, 2.4%, 4%, 46%, 49%, 100% { opacity: 1; } 3% { opacity: 0.62; } 47.5% { opacity: 0.84; } }
+.lite .torch__sway, .lite .torch__beam { animation: none !important; }
+
+@media (max-width: 900px) {
+  .torch { --k: 0.55; }
+}
+
+/* Hero words that cross the slab: with a black page behind them a fixed ink would vanish either on
+   the stone or beside it, so here they invert whatever is underneath (dark on pale stone, pale on black). */
+.noir .hero__h--front { mix-blend-mode: difference; }
+.noir .hero__h--front .f { color: #f6eeda; }

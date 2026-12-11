@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Sales dashboard | GenQuartz</title>
+  <link rel="icon" href="/favicon.png" />
+  <script type="module" src="/src/admin.js"></script>
+</head>
+<body class="admin">
+  <!-- Sign in -->
+  <form class="login" id="login" hidden>
+    <span class="logo"></span>
+    <h1>Sales dashboard</h1>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required /></label>
+    <p class="login__msg" id="loginMsg" role="status"></p>
+    <button class="btn btn--accent" type="submit">Sign in</button>
+  </form>
+
+  <div class="dash" id="dash" hidden>
+    <header class="top">
+      <span class="logo logo--mark"></span>
+      <h1>Sales dashboard</h1>
+      <p class="top__time" id="updated"></p>
+      <button class="link" id="refresh" type="button">Refresh</button>
+      <button class="link" id="logout" type="button">Sign out</button>
+    </header>
+
+    <section class="kpis" id="kpis" aria-label="Summary"></section>
+
+    <section class="check" aria-label="Check a coupon">
+      <h2>Check a coupon</h2>
+      <form id="checkForm"><input id="checkCode" placeholder="GQ-ABC123" autocomplete="off" spellcheck="false" maxlength="12" aria-label="Coupon code" /><button class="btn btn--accent" type="submit">Check</button></form>
+      <div class="check__result" id="checkResult" role="status"></div>
+    </section>
+
+    <section class="data">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="coupons" aria-selected="true">Coupons <b id="nCoupons">0</b></button>
+        <button role="tab" data-tab="players" aria-selected="false">Players <b id="nPlayers">0</b></button>
+        <button role="tab" data-tab="enquiries" aria-selected="false">Enquiries <b id="nEnquiries">0</b></button>
+        <input id="search" type="search" placeholder="Search name, phone, city, code" aria-label="Search" />
+        <a class="link" id="export" href="#">Download CSV</a>
+      </div>
+      <div class="tablewrap"><table id="table"></table></div>
+      <p class="empty" id="empty" hidden></p>
+    </section>
+  </div>
+</body>
+</html>

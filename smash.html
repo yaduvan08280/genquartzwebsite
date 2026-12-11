@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>Smash the Slab | GenQuartz</title>
+  <meta name="description" content="Knife it, shoot it, strike it with lightning. Land 1,000 hits on a GenQuartz slab and win 7.5% off your order." />
+  <meta name="theme-color" content="#AE636A" />
+  <link rel="icon" href="/favicon.png" />
+  <script>try { if (localStorage.getItem('gq.mode') === 'dark') document.documentElement.classList.add('noir'); } catch (e) {}</script>
+  <script type="module" src="/src/smash.js"></script>
+</head>
+<body data-page="smash" data-tone="theme">
+  <div class="loader" id="loader" aria-hidden="true"><span class="logo logo--mark"></span></div>
+
+  <main class="arena" id="main" data-torch="sides" data-torch-at="#torchAt" data-torch-y="0.31">
+    <i class="torch-at" id="torchAt" aria-hidden="true"></i>
+    <div class="rings" aria-hidden="true"></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+
+    <h1 class="title"><span class="title__a" data-i18n="smash.t1">Smash</span> <span class="title__b" data-i18n="smash.t2">the slab</span></h1>
+
+    <canvas id="game" aria-label="Slab. Tap or press space to attack it." role="img" tabindex="0"></canvas>
+    <div class="flat" id="flat" hidden><img id="flatImg" alt="" /></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <!-- the cloth that wipes the slab clean after a quiet moment -->
+    <div class="hand" id="hand" aria-hidden="true">
+      <svg viewBox="0 0 220 180">
+        <path class="hand__cloth" d="M10 44c-6-22 8-36 30-34l128-8c24-2 40 12 40 34l4 96c2 22-14 36-36 36l-130 6c-22 2-36-14-34-34z" />
+        <path class="hand__hem" d="M24 48c-4-14 5-23 19-22l124-8c15-1 25 8 25 22l4 90c1 14-9 23-23 23l-126 6c-14 1-23-9-22-22z" />
+        <path class="hand__fold" d="M40 62c44 16 104 10 150-12M36 112c50-16 110-14 162 4M52 150c38-10 84-10 128-2" />
+      </svg>
+    </div>
+
+    <!-- the pistol's sight -->
+    <div class="reticle" id="reticle" aria-hidden="true"><svg viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="27" stroke-width="5" /><circle cx="32" cy="32" r="19.5" stroke-width="2" /><circle cx="32" cy="32" r="4" stroke-width="1.8" />
+      <path class="wedge" d="M28.8 6h6.4L32 25zM58 28.8v6.4L39 32zM28.8 58h6.4L32 39zM6 28.8v6.4L25 32z" />
+    </svg></div>
+
+    <p class="bubble" id="msg" aria-live="polite"></p>
+    <p class="toast" id="toast" role="status"></p>
+    <p class="hint" id="hint" data-i18n="hud.hint">Tap the slab</p>
+
+    <div class="hud">
+      <p class="hud__level"><span data-i18n="hud.level">Level</span> <b id="level">0001</b></p>
+      <div class="hud__count">
+        <div class="odo" id="odo" aria-hidden="true"></div>
+        <span class="plus" id="plus">+1</span>
+      </div>
+      <p class="hud__goal"><span id="hitsText" class="sr"></span><span data-i18n="hud.of">of 1,000</span></p>
+    </div>
+
+    <p class="dockname" id="slabNow"></p>
+    <div class="arsenal" id="arsenal" role="radiogroup" data-i18n-aria="hud.pick"></div>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+
+    <div class="tools">
+      <button class="hdr__round" id="sound" type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <button class="tools__who" id="who" type="button" hidden></button>
+    </div>
+  </main>
+
+  <!-- Entry form -->
+  <div class="sheet" id="gate" hidden>
+    <form class="card" id="gateForm" novalidate>
+      <h2 class="card__title" data-i18n="gate.title">Think you can break it?</h2>
+      <p class="card__body" data-i18n="gate.body"></p>
+      <label class="field"><span data-i18n="gate.name">Your name</span><input name="name" autocomplete="name" required maxlength="80" /></label>
+      <label class="field"><span data-i18n="gate.phone">Phone number</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required maxlength="16" /></label>
+      <label class="field"><span data-i18n="gate.city">City</span><input name="city" autocomplete="address-level2" required maxlength="60" /></label>
+      <label class="check"><input type="checkbox" name="consent" required /><span data-i18n-html="gate.consent"></span></label>
+      <p class="form__msg" id="gateMsg" role="status"></p>
+      <button class="btn btn--accent" type="submit" data-i18n="gate.start">Start smashing</button>
+      <p class="card__rules" data-i18n="gate.rules"></p>
+    </form>
+  </div>
+
+  <!-- Coupon -->
+  <div class="sheet sheet--win" id="win" hidden>
+    <div class="card card--win">
+      <h2 class="card__title" data-i18n="win.title">You broke it.</h2>
+      <p class="card__body" data-i18n="win.body"></p>
+      <p class="label coupon__label" data-i18n="win.code">Your coupon code</p>
+      <p class="coupon" id="couponCode">GQ-······</p>
+      <p class="coupon__valid" id="couponValid"></p>
+      <p class="card__rules" data-i18n="win.terms"></p>
+      <div class="card__actions">
+        <a class="btn btn--accent" id="couponWa" target="_blank" rel="noopener" data-i18n="win.wa">Claim on WhatsApp</a>
+        <button class="btn btn--line" id="couponCopy" type="button" data-i18n="win.copy">Copy code</button>
+      </div>
+      <a class="card__link" href="/#slabs" data-i18n="win.home">See the slabs</a>
+    </div>
+  </div>
+</body>
+</html>
