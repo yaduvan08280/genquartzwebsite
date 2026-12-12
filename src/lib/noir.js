@@ -75,6 +75,7 @@ export function initNoir() {
   let zone = null, shown = null, swap = 0, queued = 0;
   const place = () => { // point the torches of the current section at its target
     const vw = window.innerWidth, vh = window.innerHeight, small = vw < 900;
+    const k = parseFloat(getComputedStyle(root).getPropertyValue('--k')) || 1; // the page's size multiplier on very large screens
     let tx = vw / 2, ty = vh / 2;
     if (zone) {
       const r = ((zone.dataset.torchAt && document.querySelector(zone.dataset.torchAt)) || zone).getBoundingClientRect();
@@ -82,7 +83,7 @@ export function initNoir() {
       ty = Math.min(vh * 0.74, Math.max(vh * 0.3, r.top + r.height / 2));
     }
     shade.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
-    const spots = shown && PLACES[shown.dataset.torch] ? PLACES[shown.dataset.torch](vw, vh, small ? 28 : 56, small ? 60 : 96, Number(shown.dataset.torchY)) : [];
+    const spots = shown && PLACES[shown.dataset.torch] ? PLACES[shown.dataset.torch](vw, vh, (small ? 28 : 56) * k, (small ? 60 : 96) * k, Number(shown.dataset.torchY)) : [];
     torches.forEach((el, i) => {
       const on = Boolean(spots[i]);
       if (on) aim(el, spots[i][0], spots[i][1], tx, ty);

@@ -1,5 +1,6 @@
 // The game's tools, modelled from primitives: a chef's knife, a 1911-style pistol, a ketchup bottle
-// and the four unlockable ones (sledgehammer, blowtorch, drill, grenade). Steel and plastic pick up the studio reflections from the stage, which is most of the realism.
+// and the power glove. The sword, the flame gun and the rocket launcher are supplied models; each has a
+// simple stand-in here that shows until its model has loaded. Steel and plastic pick up the studio reflections from the stage, which is most of the realism.
 import * as THREE from 'three';
 
 const V = (pts) => pts.map(([x, y]) => new THREE.Vector2(x, y));
@@ -17,9 +18,6 @@ const rod = (r, len, mat, x, y, z = 0) => { const m = new THREE.Mesh(new THREE.C
 // A cylinder lying along X (rTip is the end nearer the origin): barrels, nozzles, shafts and bits.
 const tube = (rTip, rBack, len, mat, x, y = 0, seg = 20) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rTip, rBack, len, seg), mat); m.rotation.z = Math.PI / 2; m.position.set(x, y, 0); return m; };
 
-// Where the sledgehammer is held, measured from the middle of its striking face.
-export const HAMMER_PIVOT = { x: 1.5, y: 0.22 };
-export const SHAFT_COLOURS = ['#b98a4e', '#7a2d22', '#d9c7a3', '#3c5a78', '#2f2f31'];
 export const HANDLE_COLOURS = ['#151515', '#6b1f24', '#8a5a34', '#1f4e5f', '#2f5d3a', '#c79a52'];
 
 export function buildTools() {
@@ -120,25 +118,31 @@ export function buildTools() {
     parts.sauceMat = red; // recoloured when a new bottle comes in
   }
 
-  { // Sledgehammer. Origin is the middle of the striking face, which looks down -Y; the shaft runs
-    // along +X. Everything sits in a holder whose own origin is the end of the shaft, so a swing
-    // turns about the hands.
-    const iron = new THREE.MeshStandardMaterial({ color: 0x34373c, roughness: 0.45, metalness: 0.9 });
-    const polished = new THREE.MeshStandardMaterial({ color: 0xc3c7cd, roughness: 0.2, metalness: 1 });
-    const shaftMat = new THREE.MeshStandardMaterial({ color: SHAFT_COLOURS[0], roughness: 0.62 });
-    const grip = new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.85 });
-    const head = extrude([[-0.13, 0.03], [-0.13, 0.41], [0.13, 0.41], [0.13, 0.03]], 0.24, iron, { bevel: 0.022 });
-    head.add(box(0.24, 0.035, 0.22, polished, 0, 0.0175), box(0.24, 0.035, 0.22, polished, 0, 0.4225)); // the two worn faces
-    const inner = new THREE.Group();
-    inner.add(head, tube(0.036, 0.03, 1.5, shaftMat, 0.75, HAMMER_PIVOT.y), tube(0.043, 0.043, 0.5, grip, 1.27, HAMMER_PIVOT.y));
-    inner.position.set(-HAMMER_PIVOT.x, -HAMMER_PIVOT.y, 0);
+  { // Stand-in for the sword: three long blades on a knuckle brace. Origin is the tip of the middle blade; they run along +X.
+    const steel = new THREE.MeshStandardMaterial({ color: 0xe3e7ec, roughness: 0.14, metalness: 1 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x2d3036, roughness: 0.4, metalness: 0.85 });
+    const hide = new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.8 });
+    const sh = new THREE.Shape();
+    sh.moveTo(0, 0);
+    sh.quadraticCurveTo(0.34, 0.058, 0.96, 0.04);   // a long, slightly curved edge
+    sh.lineTo(0.96, -0.034);
+    sh.quadraticCurveTo(0.4, -0.02, 0, 0);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.014, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.005, bevelSegments: 2 });
+    geo.translate(0, 0, -0.007);
+    const blades = [[0.08, 0.14], [0, 0], [0.08, -0.14]].map(([x, y]) => { const m = new THREE.Mesh(geo, steel); m.position.set(x, y, 0); return m; });
     const g = new THREE.Group();
-    g.add(inner);
-    tools.hammer = g;
-    Object.assign(parts, { hammerHead: head, shaftMat });
+    g.add(...blades);
+    g.add(box(0.12, 0.46, 0.1, dark, 1.02, 0));                                                                                           // knuckle brace
+    g.add(extrude([[1.08, -0.2], [1.08, 0.2], [1.42, 0.17], [1.5, 0.1], [1.5, -0.1], [1.42, -0.17]], 0.16, hide, { bevel: 0.03 }));      // back of the hand
+    g.add(tube(0.15, 0.16, 0.3, dark, 1.66));                                                                                             // wrist cuff
+    const holder = new THREE.Group();
+    holder.add(g);
+    tools.sword = holder;
+    parts.swordStandIn = g;
   }
 
-  { // Blowtorch. Origin is the tip of the flame; the burner runs along +X and the gas can hangs below it.
+  { // Stand-in for the flame gun: a blowtorch. Origin is the tip of the flame; the burner runs along +X
+    // and the gas can hangs below it.
     const brass = new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.28, metalness: 1 });
     const steel = new THREE.MeshStandardMaterial({ color: 0x9a9ea5, roughness: 0.3, metalness: 0.95 });
     const can = new THREE.MeshStandardMaterial({ color: 0x1f5fae, roughness: 0.35, metalness: 0.4 });
@@ -164,47 +168,65 @@ export function buildTools() {
     const flame = new THREE.Group();
     flame.add(cone(0.075, 0.36, 0xff8a2a, 0.75), cone(0.045, 0.26, 0x8fd0ff, 0.95));
     flame.position.x = 0.36;
-    g.add(flame);
-    tools.flame = g;
-    parts.flame = flame;
+    const holder = new THREE.Group();
+    holder.add(g, flame);
+    tools.flame = holder;
+    Object.assign(parts, { flame, flameSize: 1, torchStandIn: g });
   }
 
-  { // Cordless drill. Origin is the tip of the bit; the drill runs along +X with the grip hanging down.
-    const yellow = new THREE.MeshStandardMaterial({ color: 0xe0a80d, roughness: 0.45 });
-    const black = new THREE.MeshStandardMaterial({ color: 0x151517, roughness: 0.75 });
-    const steel = new THREE.MeshStandardMaterial({ color: 0xd5d9de, roughness: 0.2, metalness: 1 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x3b3e44, roughness: 0.35, metalness: 0.9 });
+  { // Power glove: an armoured gauntlet with an emitter in its palm. Origin is just in front of the
+    // palm; it fires along -X. The hand is turned a little towards the camera so the palm shows.
+    const plate = new THREE.MeshStandardMaterial({ color: 0x3d4148, roughness: 0.3, metalness: 0.9 });
+    const trim = new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.28, metalness: 1 });
+    const glow = new THREE.MeshBasicMaterial({ color: 0xcdf3ff });
+    const hand = new THREE.Group();
+    hand.add(box(0.1, 0.36, 0.32, plate, 0.13, 0.02));                                                                  // palm
+    for (const [z, h] of [[-0.12, 0.24], [-0.04, 0.29], [0.04, 0.3], [0.12, 0.26]]) hand.add(box(0.075, h, 0.065, plate, 0.15, 0.2 + h / 2, z, -0.12)); // fingers, spread open
+    hand.add(box(0.07, 0.2, 0.07, plate, 0.14, -0.02, 0.2, 0.5));                                                       // thumb
+    hand.add(tube(0.085, 0.085, 0.03, glow, 0.07));                                                                     // the emitter
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.016, 8, 28), trim); ring.rotation.y = Math.PI / 2; ring.position.x = 0.075; hand.add(ring);
+    hand.add(tube(0.13, 0.13, 0.1, trim, 0.25, -0.02));                                                                 // wrist ring
+    hand.add(tube(0.135, 0.17, 0.78, plate, 0.7, -0.02));                                                               // forearm armour
+    for (const x of [0.5, 0.78, 1.04]) { const r = 0.143 + (x - 0.31) * 0.045; hand.add(tube(r, r, 0.03, trim, x, -0.02)); }
+    hand.rotation.y = 0.55;
+    // the blast: a bright core in a soft sleeve, one unit long; the game stretches it to reach the slab
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0x9fe6ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const beam = new THREE.Group();
+    beam.add(tube(0.03, 0.03, 1, beamMat, -0.5), tube(0.075, 0.075, 1, beamMat, -0.5));
+    beam.visible = false;
     const g = new THREE.Group();
-    const bitSpin = new THREE.Group(); // bit and chuck turn together about the X axis
-    const bit = tube(0.006, 0.021, 0.34, steel, 0.17, 0, 5);
-    bitSpin.add(bit, tube(0.04, 0.064, 0.14, dark, 0.41, 0, 12));
-    g.add(bitSpin);
-    g.add(extrude([[0.48, -0.1], [0.48, 0.1], [0.56, 0.13], [1.1, 0.13], [1.18, 0.06], [1.18, -0.1]], 0.2, yellow, { bevel: 0.02 }));     // motor housing
-    g.add(extrude([[0.86, -0.1], [1.06, -0.1], [1.14, -0.62], [0.92, -0.62]], 0.15, black, { bevel: 0.02 }));                          // grip
-    g.add(extrude([[0.8, -0.62], [1.22, -0.62], [1.22, -0.8], [0.8, -0.8]], 0.22, yellow, { bevel: 0.02 }));                           // battery
-    g.add(box(0.05, 0.12, 0.06, black, 0.83, -0.2, 0, 0.2));                                                                          // trigger
-    g.add(box(0.32, 0.03, 0.205, black, 0.86, 0.14));                                                                                 // vent strip
-    tools.drill = g;
-    Object.assign(parts, { bit, bitSpin });
+    g.add(hand, beam);
+    tools.glove = g;
+    Object.assign(parts, { gloveBeam: beam, beamMat });
   }
 
-  { // Hand grenade. Origin is its middle.
-    const olive = new THREE.MeshStandardMaterial({ color: 0x4a5a2c, roughness: 0.6, metalness: 0.2 });
-    const groove = new THREE.MeshStandardMaterial({ color: 0x2c3619, roughness: 0.7 });
-    const steel = new THREE.MeshStandardMaterial({ color: 0xa9adb3, roughness: 0.3, metalness: 0.95 });
+  { // Rocket launcher. Origin is the muzzle; it runs along +X. This plain tube is shown until the
+    // supplied model has loaded (see loadRocket), and stays if that download fails.
+    const olive = new THREE.MeshStandardMaterial({ color: 0x4b5a35, roughness: 0.55, metalness: 0.3 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.6, metalness: 0.5 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0xc9cdd3, roughness: 0.3, metalness: 0.9 });
+    const launcher = new THREE.Group();
+    launcher.add(tube(0.1, 0.1, 1.3, olive, 0.65));            // launch tube
+    launcher.add(tube(0.125, 0.11, 0.12, dark, 0.06));         // muzzle ring
+    launcher.add(tube(0.1, 0.15, 0.22, dark, 1.38));           // exhaust bell
+    launcher.add(box(0.07, 0.26, 0.07, dark, 0.66, -0.2, 0, 0.15), box(0.07, 0.2, 0.07, dark, 0.4, -0.17), box(0.22, 0.08, 0.06, dark, 0.55, 0.15)); // grips and sight
+    // the rocket in flight: nose, body and a streak of exhaust; the game slides it down the line of fire
+    const shot = new THREE.Group();
+    shot.add(tube(0.004, 0.045, 0.12, steel, 0.06), tube(0.045, 0.045, 0.22, olive, 0.23));
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.5, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0xffb04a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    tail.rotation.z = -Math.PI / 2; tail.position.x = 0.59;   // point trailing behind
+    shot.add(tail);
+    shot.visible = false;
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.LatheGeometry(V([[0, -0.2], [0.09, -0.19], [0.15, -0.1], [0.165, 0], [0.15, 0.1], [0.09, 0.18], [0.06, 0.2], [0, 0.2]]), 24), olive));
-    for (const [y, r] of [[-0.1, 0.151], [0, 0.166], [0.1, 0.151]]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 6, 28), groove); ring.rotation.x = Math.PI / 2; ring.position.y = y; g.add(ring); }
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 16), steel); neck.position.y = 0.25; g.add(neck);
-    g.add(box(0.05, 0.32, 0.06, steel, 0.11, 0.12, 0, -0.5));                                    // safety lever down the side
-    const pin = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.008, 6, 20), steel); pin.position.set(-0.1, 0.27, 0); g.add(pin);
-    tools.bomb = g;
+    g.add(launcher, shot);
+    tools.rocket = g;
+    Object.assign(parts, { launcher, rocketShot: shot });
   }
 
   return { tools, parts };
 }
 
-// The revolver supplied for the game (public/models/revolver.usdz, repackaged by scripts/build-revolver.mjs).
+// The revolver supplied for the game (public/models/revolver.usdz, repackaged by scripts/build-models.mjs).
 // It is fetched after the page is up; until then, and if the download fails, the stand-in pistol is used.
 export async function loadRevolver(tools, parts) {
   try {
@@ -240,4 +262,63 @@ export async function loadRevolver(tools, parts) {
     console.warn('Revolver model did not load; using the stand-in pistol.', err);
     parts.pistol.visible = true;
   }
+}
+
+// ---------- The other supplied models (public/models/*.usdz, repackaged by scripts/build-models.mjs) ----------
+// Loads one and fits it to the convention the game uses: the business end at "nose" on the X axis,
+// the body running along +X, "length" units long.
+//   turn  = how to rotate the model so that it lies that way
+//   axis  = how far up the model (0 bottom, 1 top) the line of fire runs
+//   skip  = meshes to leave out
+async function fitModel(url, { length, turn = [0, 0, 0], axis = 0.5, nose = 0, yaw = 0.2, skip } = {}) {
+  const { USDLoader } = await import('three/examples/jsm/loaders/USDLoader.js');
+  const model = await new USDLoader().loadAsync(url);
+  const drop = [];
+  model.traverse((n) => {
+    if (!n.isMesh) return;
+    if (skip && skip.test(n.name || n.parent?.name || '')) drop.push(n);
+    else n.material.envMapIntensity = 2.2; // the stage lighting is soft; lift the reflections
+  });
+  drop.forEach((n) => n.removeFromParent());
+  const turned = new THREE.Group();
+  turned.add(model);
+  turned.rotation.set(...turn);
+  turned.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(turned);
+  const inner = new THREE.Group();
+  inner.add(turned);
+  inner.position.set(-box.min.x, -(box.min.y + (box.max.y - box.min.y) * axis), -(box.min.z + box.max.z) / 2);
+  const holder = new THREE.Group();
+  holder.add(inner);
+  holder.scale.setScalar(length / (box.max.x - box.min.x));
+  holder.position.x = nose;
+  holder.rotation.y = yaw; // a slight turn towards the camera so it reads as a solid object
+  return holder;
+}
+
+// The sword (unlocks first). The model stands on its point with two effect rings on the ground,
+// so it is laid along X and the rings are left out.
+export async function loadSword(tools, parts) {
+  try {
+    tools.sword.add(await fitModel('/models/soulsucker.usdz', { length: 1.5, turn: [0, 0, -Math.PI / 2], axis: 0.47, yaw: 0.12, skip: /vfx/i }));
+    parts.swordStandIn.visible = false;
+  } catch (err) { console.warn('Sword model did not load; using the stand-in.', err); }
+}
+
+// The flame gun. Its muzzle goes where the flame starts, half a unit back from the aim point.
+export async function loadFlameGun(tools, parts) {
+  try {
+    tools.flame.add(await fitModel('/models/flamegun.usdz', { length: 1.25, turn: [0, Math.PI / 2, 0], axis: 0.5, nose: 0.5 }));
+    parts.torchStandIn.visible = false;
+    parts.flame.position.x = 0.5;
+    parts.flameSize = 0.5 / 0.36; // a longer flame, to reach from the new muzzle
+  } catch (err) { console.warn('Flame gun model did not load; using the stand-in.', err); }
+}
+
+// The rocket launcher.
+export async function loadRocket(tools, parts) {
+  try {
+    tools.rocket.add(await fitModel('/models/rocket.usdz', { length: 1.7, axis: 0.68, yaw: 0.22 }));
+    parts.launcher.visible = false;
+  } catch (err) { console.warn('Rocket launcher model did not load; using the stand-in.', err); }
 }

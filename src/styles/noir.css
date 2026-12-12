@@ -70,10 +70,10 @@ html[data-torch]:not([data-torch='']) .noirfx__shade { opacity: 1; }
 body[data-page='smash'] .noirfx__shade { opacity: 0.6; }
 
 /* ---------- Torches. Each sits at its lens; script places it and turns it to face the target. ---------- */
-.torch { position: absolute; left: 0; top: 0; width: 0; height: 0; --k: 1; }
-.torch__slide { position: absolute; left: 0; top: 0; transform: translateX(calc(-340px * var(--k))); transition: transform 0.34s ease-in; } /* pulls back quickly, comes out slowly */
-.torch__sway { position: absolute; left: 0; top: 0; transform-origin: calc(-230px * var(--k)) 0; animation: torch-sway 7s ease-in-out infinite alternate; }
-.torch__body { position: absolute; right: -4px; top: 0; width: calc(230px * var(--k)); max-width: none; height: auto; transform: translateY(-50%); filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.65)); }
+.torch { position: absolute; left: 0; top: 0; width: 0; height: 0; --ts: 1; }
+.torch__slide { position: absolute; left: 0; top: 0; transform: translateX(calc(-340px * var(--ts))); transition: transform 0.34s ease-in; } /* pulls back quickly, comes out slowly */
+.torch__sway { position: absolute; left: 0; top: 0; transform-origin: calc(-230px * var(--ts)) 0; animation: torch-sway 7s ease-in-out infinite alternate; }
+.torch__body { position: absolute; right: -4px; top: 0; width: calc(230px * var(--ts)); max-width: none; height: auto; transform: translateY(-50%); filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.65)); }
 .torch.is-flip .torch__body { transform: translateY(-50%) scaleY(-1); }
 .torch__beam {
   position: absolute; left: 0; top: 0; width: var(--len, 900px); height: var(--len, 900px); transform: translateY(-50%); opacity: 0; transition: opacity 0.3s;
@@ -93,7 +93,7 @@ body[data-page='smash'] .noirfx__shade { opacity: 0.6; }
 .lite .torch__sway, .lite .torch__beam { animation: none !important; }
 
 @media (max-width: 900px) {
-  .torch { --k: 0.55; }
+  .torch { --ts: 0.55; }
 }
 
 /* Hero words that cross the slab: with a black page behind them a fixed ink would vanish either on

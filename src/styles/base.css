@@ -9,6 +9,9 @@
 @import './noir.css';
 
 :root {
+  /* Size multiplier for every px in these stylesheets (see scalePx in vite.config.js). It only grows
+     when the window is both wide AND tall enough, so an ultrawide monitor stays at 1. */
+  --k: 1;
   /* brand */
   --maroon: #3e1518;
   --blush: #fcefec;
@@ -30,6 +33,11 @@
   --on-slab: var(--charcoal); /* ink for words that cross the slab; flips for dark stone */
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 }
+
+@media (min-width: 2300px) and (min-height: 1290px) { :root { --k: 1.33; } }  /* 2560 x 1440 */
+@media (min-width: 2880px) and (min-height: 1620px) { :root { --k: 1.5; } }
+@media (min-width: 3400px) and (min-height: 1900px) { :root { --k: 1.78; } }
+@media (min-width: 3800px) and (min-height: 2100px) { :root { --k: 2; } }     /* 4K TV */
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -93,7 +101,7 @@ h1, h2, h3, p { margin: 0; }
 .hdr {
   position: fixed; inset: 0 0 auto 0; z-index: 60;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: clamp(18px, 3vw, 56px);
-  padding: 0 var(--pad);
+  padding: env(safe-area-inset-top, 0px) max(var(--pad), env(safe-area-inset-right, 0px)) 0 max(var(--pad), env(safe-area-inset-left, 0px));
   color: var(--hdr-fg, var(--fg)); transition: color 0.4s;
   pointer-events: none;
 }
@@ -116,11 +124,12 @@ h1, h2, h3, p { margin: 0; }
   font-family: var(--f-head); font-weight: 500; font-size: 21px; line-height: 1; letter-spacing: 0.03em;
   text-transform: uppercase; text-decoration: none; padding-top: 4px;
 }
+.hdr__link, .hdr__menu { min-height: 44px; display: inline-flex; align-items: center; } /* nothing to tap is smaller than 44 px */
 .hdr__link { position: relative; }
-.hdr__link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease); }
+.hdr__link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 7px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease); }
 .hdr__link:hover::after { transform: scaleX(1); }
 .hdr__smash {
-  display: grid; justify-items: center; text-decoration: none; transform: rotate(-7deg);
+  display: grid; justify-items: center; align-content: center; min-width: 44px; min-height: 44px; text-decoration: none; transform: rotate(-7deg);
   font-family: var(--f-head); font-weight: 600; font-size: 19px; line-height: 0.86; text-transform: uppercase; letter-spacing: 0.02em;
   transition: transform 0.35s var(--ease);
 }
@@ -179,11 +188,26 @@ h1, h2, h3, p { margin: 0; }
   .hdr__logo, .scrolled .hdr__logo { width: 74px; height: 52px; margin-top: 6px; }
   .hdr__right { gap: 12px; }
   .hdr__smash { font-size: 17px; }
-  .hdr__round { width: 40px; height: 40px; }
-  .hdr__menu { width: 40px; height: 40px; justify-content: center; }
-  .corner { bottom: 12px; gap: 10px; }
+  .hdr__menu { width: 44px; height: 44px; justify-content: center; }
+  .corner { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
   .corner .chip { width: 52px; height: 17px; }
   .corner p { font-size: 14px; }
+}
+
+/* Tablets held sideways and small laptops: the header has room for the links or the big button,
+   not both. "Enquire now" stays in the menu and beside every slab. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .hdr { gap: 16px; }
+  .hdr__cta { display: none; }
+}
+
+/* The narrowest phones: the header keeps its two round buttons, the logo and the menu; the game link
+   moves into the menu, where it already is. */
+@media (max-width: 359px) {
+  .hdr { gap: 8px; }
+  .hdr__side { gap: 8px; }
+  .hdr__smash { display: none; }
+  .hdr__logo, .scrolled .hdr__logo { width: 62px; height: 46px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

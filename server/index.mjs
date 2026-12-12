@@ -23,6 +23,12 @@ function fileFor(path) {
 }
 
 http.createServer((req, res) => {
+  // Behind Cloudflare (or any proxy that says how the visitor arrived): plain http goes to https.
+  if (req.headers['x-forwarded-proto'] === 'http' && ['GET', 'HEAD'].includes(req.method) && /^[a-z0-9.-]+(:\d+)?$/i.test(req.headers.host || '')) {
+    res.statusCode = 301;
+    res.setHeader('Location', `https://${req.headers.host}${req.url}`);
+    return res.end();
+  }
   const path = req.url.split('?')[0];
   if (path.startsWith('/api')) return nodeApi(req, res);
   if (!['GET', 'HEAD'].includes(req.method)) { res.statusCode = 405; return res.end(); }

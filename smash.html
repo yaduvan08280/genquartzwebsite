@@ -39,6 +39,7 @@
       <path class="wedge" d="M28.8 6h6.4L32 25zM58 28.8v6.4L39 32zM28.8 58h6.4L32 39zM6 28.8v6.4L25 32z" />
     </svg></div>
 
+    <div class="gauge" id="gauge" aria-hidden="true"><i></i></div>
     <p class="bubble" id="msg" aria-live="polite"></p>
     <p class="toast" id="toast" role="status"></p>
     <p class="hint" id="hint" data-i18n="hud.hint">Tap the slab</p>
@@ -67,6 +68,7 @@
   <!-- Entry form -->
   <div class="sheet" id="gate" hidden>
     <form class="card" id="gateForm" novalidate>
+      <a class="card__close" href="/" data-i18n-aria="gate.home" aria-label="Back to the main site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></a>
       <h2 class="card__title" data-i18n="gate.title">Think you can break it?</h2>
       <p class="card__body" data-i18n="gate.body"></p>
       <label class="field"><span data-i18n="gate.name">Your name</span><input name="name" autocomplete="name" required maxlength="80" /></label>
@@ -76,6 +78,7 @@
       <p class="form__msg" id="gateMsg" role="status"></p>
       <button class="btn btn--accent" type="submit" data-i18n="gate.start">Start smashing</button>
       <p class="card__rules" data-i18n="gate.rules"></p>
+      <a class="card__link" href="/" data-i18n="gate.home">Back to the main site</a>
     </form>
   </div>
 

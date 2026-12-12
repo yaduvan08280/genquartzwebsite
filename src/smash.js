@@ -13,7 +13,7 @@ import { mountChrome } from './lib/chrome.js';
 import { api, cleanPhone, errKey } from './lib/api.js';
 import { createStage, createSlab, loadSlabTexture, isLite, hasWebGL, SLAB, THREE } from './lib/slab3d.js';
 import * as sfx from './lib/sound.js';
-import { buildTools, HANDLE_COLOURS, SHAFT_COLOURS, HAMMER_PIVOT, loadRevolver } from './lib/tools3d.js';
+import { buildTools, HANDLE_COLOURS, loadRevolver, loadSword, loadFlameGun, loadRocket } from './lib/tools3d.js';
 
 const $ = (s) => document.querySelector(s);
 const lite = isLite();
@@ -28,15 +28,15 @@ const WEAPONS = {
   gun: '<path d="M2 8h23l2 2v4H16l-1 3h-4l1 10H5l1-13H2z" fill="currentColor"/>',
   ketchup: '<path d="M14.5 2h3l1 5h-5zM11 9h10l2.5 6v12.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V15z" fill="currentColor"/>',
   // the four below start locked and open one by one (see UNLOCK)
-  hammer: '<path d="M3 10l9-7 6 8-9 7z" fill="currentColor"/><path d="M14 14l13 14" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>',
+  sword: '<path d="M27 2l3 3-15 16-4-4zM9 18l5 5-2.500 2.500-1.500-1.500-4 4-3-3 4-4-1.500-1.500z" fill="currentColor"/>',
   flame: '<path d="M16 2c1 6 8 9 8 17a8 8 0 0 1-16 0c0-4 2-6 4-9 0 3 1 5 3 5 0-5-1-8 1-13z" fill="currentColor"/>',
-  drill: '<path d="M1 12.500h8v-2h3V7h12a4 4 0 0 1 4 4v4h-6l1 14h-7l-1-12h-6v-2H1z" fill="currentColor"/>',
-  bomb: '<circle cx="15" cy="20" r="9.500" fill="currentColor"/><path d="M11 5h8v7h-8z" fill="currentColor"/><path d="M19 6.500h5l3 7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/>',
+  glove: '<path d="M9 30V18l-4-6 2.500-2L11 14V5h3v8h1V3h3v10h1V5h3v9h1V8h3v12l-4 10z" fill="currentColor"/>',
+  rocket: '<path d="M29 3c-9 0-16 5-20 12l8 8c7-4 12-11 12-20zM8 17l-6 2 6 5zM15 24l-2 6 5-2zM7 25l-4 4" fill="currentColor" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/>',
 };
 // each button also carries its remaining count and a bar that fills while it reloads
 $('#arsenal').innerHTML = Object.entries(WEAPONS).map(([k, d]) =>
   '<button type="button" role="radio" data-w="' + k + '" aria-checked="false"><svg viewBox="0 0 32 32" aria-hidden="true">' + d +
-  '</svg><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1.500v8h-11V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg><span data-i18n="w.' + k + '"></span><b class="ammo"></b><i class="cool"></i></button>').join('');
+  '</svg><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1.500v8h-11V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg><span data-i18n="w.' + k + '"></span><b class="ammo"></b><i class="fuel"><b></b></i><i class="cool"></i></button>').join('');
 
 mountChrome({ page: 'smash' });
 initI18n();
@@ -240,7 +240,7 @@ const MARK = {
     g.addColorStop(0, onDark ? 'rgba(190,170,150,0.26)' : 'rgba(70,52,40,0.3)'); g.addColorStop(1, 'rgba(70,52,40,0)');
     mctx.fillStyle = g; mctx.beginPath(); mctx.arc(x, y, r, 0, 7); mctx.fill();
   },
-  bomb(x, y) { // blast soot: a dark star that looks terrible and wipes straight off
+  rocket(x, y) { // blast soot: a dark star that looks terrible and wipes straight off
     const r = 78 + R() * 30, g = mctx.createRadialGradient(x, y, 4, x, y, r);
     g.addColorStop(0, onDark ? 'rgba(200,190,180,0.5)' : 'rgba(28,24,22,0.62)'); g.addColorStop(0.5, onDark ? 'rgba(200,190,180,0.2)' : 'rgba(40,34,30,0.3)'); g.addColorStop(1, 'rgba(40,34,30,0)');
     mctx.fillStyle = g; mctx.beginPath(); mctx.arc(x, y, r, 0, 7); mctx.fill();
@@ -249,7 +249,7 @@ const MARK = {
   },
 };
 let marksDirty = false; // something on the slab is waiting to be wiped
-// The knife, the hammer and the drill leave nothing at all: scratch and impact resistant mean no entry here.
+// The knife, the sword and the glove leave nothing at all: scratch resistant means no entry here.
 function mark(weapon, uv) {
   if (!MARK[weapon]) return;
   const [x, y] = at(uv);
@@ -270,12 +270,14 @@ const fx = $('#fx');
 const fctx = fx.getContext('2d');
 const bits = [], bolts = [];
 let dustColour = '#ffffff';
-const sizeFx = () => { fx.width = fx.clientWidth; fx.height = fx.clientHeight; };
+let K = 1; // the page's size multiplier on very large screens (see --k in base.css): sparks and shakes grow with it
+const sizeFx = () => { fx.width = fx.clientWidth; fx.height = fx.clientHeight; K = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1; };
 function puff(x, y, power = 1, kind = 'dust') {
   const n = Math.round((lite ? 6 : 13) * power);
+  power *= K;
   for (let i = 0; i < n; i++) {
     const a = R() * Math.PI * 2, sp = (kind === 'spark' ? 260 + R() * 640 : kind === 'smoke' ? 30 + R() * 130 : 60 + R() * 280) * power;
-    bits.push({ kind, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (kind === 'spark' ? 60 : 110), r: kind === 'sauce' ? 3 + R() * 6 : kind === 'smoke' ? 12 + R() * 22 : kind === 'fire' ? 3 + R() * 7 : 1.5 + R() * 4.5, life: 1, fade: kind === 'spark' ? 3 + R() * 2 : kind === 'smoke' ? 0.8 + R() * 0.6 : 1.4 + R() * 1.5 });
+    bits.push({ kind, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (kind === 'spark' ? 60 : 110), r: kind === 'sauce' ? (3 + R() * 6) * K : kind === 'smoke' ? (12 + R() * 22) * K : (kind === 'fire' ? 3 + R() * 7 : 1.5 + R() * 4.5) * K, life: 1, fade: kind === 'spark' ? 3 + R() * 2 : kind === 'smoke' ? 0.8 + R() * 0.6 : 1.4 + R() * 1.5 });
   }
   bits.push({ kind: 'ring', x, y, r: 6, life: 1, fade: 4 });
   if (bits.length > 460) bits.splice(0, bits.length - 460);
@@ -327,7 +329,7 @@ function stepFx(dt) {
   }
   fctx.globalAlpha = 1;
 }
-const shake = (px) => { if (!lite) gsap.fromTo(['#game', '.title'], { x: () => (R() - 0.5) * px * 2, y: () => (R() - 0.5) * px * 2 }, { x: 0, y: 0, duration: 0.3, ease: 'elastic.out(1, 0.35)', overwrite: true }); };
+const shake = (px) => { if (!lite) gsap.fromTo(['#game', '.title'], { x: () => (R() - 0.5) * px * 2 * K, y: () => (R() - 0.5) * px * 2 * K }, { x: 0, y: 0, duration: 0.3, ease: 'elastic.out(1, 0.35)', overwrite: true }); };
 const flashScreen = (a) => gsap.fromTo('#flash', { opacity: a }, { opacity: 0, duration: 0.5, ease: 'power2.out', overwrite: true });
 
 // ---------- The slab view: WebGL when we can, a flat image when we cannot ----------
@@ -360,14 +362,16 @@ function makeView3D() {
   const { tools, parts } = buildTools();
   Object.values(tools).forEach((tl) => { tl.visible = false; stage.scene.add(tl); });
   loadRevolver(tools, parts); // arrives a moment after the page; a stand-in pistol covers a failed download
+  loadSword(tools, parts);    // small, and the first to unlock
+  const asked = {};           // the two larger models are fetched only when a player gets near them
 
   // How each tool is held: the knife comes down from the upper right, the pistol aims up from the lower right.
-  const KNIFE_ANGLE = 0.62, GUN_AIM = -0.45, SAUCE_TILT = -0.6, HAMMER_HOLD = 0.28, FLAME_AIM = -0.4, DRILL_HOLD = 0.14;
+  const KNIFE_ANGLE = 0.62, GUN_AIM = -0.45, SAUCE_TILT = -0.6, SWORD_ANGLE = 0.5, FLAME_AIM = -0.4, ROCKET_AIM = -0.45;
   // One small object per motion so tweens never cancel each other.
   const stab = { k: 1 }, recoil = { k: 0 }, tilt = { k: 0 }, squeeze = { k: 1 };
-  const swing = { k: 1 }, burn = { k: 0 }, whirl = { k: 0 }, bore = { k: 1 }, lob = { k: 0 }, pop = { k: 1 }; // hammer, torch, drill (two), grenade (two)
-  const away = { knife: { k: 0 }, ketchup: { k: 0 }, hammer: { k: 0 }, flame: { k: 0 }, drill: { k: 0 }, bomb: { k: 0 } };
-  let handleIdx = 0, shaftIdx = 0, chip = null, lobTl = null;
+  const rake = { k: 1 }, burn = { k: 0 }, blast = { k: 0 }, push = { k: 0 }, shot = { k: 0 }, thump = { k: 0 }; // sword, torch, glove (two), rocket (two)
+  const away = { knife: { k: 0 }, ketchup: { k: 0 }, sword: { k: 0 }, flame: { k: 0 }, glove: { k: 0 }, rocket: { k: 0 } };
+  let handleIdx = 0, chip = null, shotTl = null, flameOn = false;
 
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -376,25 +380,24 @@ function makeView3D() {
   const kick = { rx: 0, ry: 0, z: 0, vrx: 0, vry: 0, vz: 0 };
   const pose = { spin: 0, scale: 1, cx: 0, cy: 0 };
   const geom = { cx: 0, cy: 0, long: 0 };
-  const size = { knife: 1, gun: 1, ketchup: 1, hammer: 1, flame: 1, drill: 1, bomb: 1 };
+  const size = { knife: 1, gun: 1, ketchup: 1, sword: 1, flame: 1, glove: 1, rocket: 1 };
   let shards = null, weapon = 'knife', armed = false;
 
   function layout() {
     stage.resize();
     sizeFx();
     const w = stage.size.w, h = stage.size.h, small = w < 900;
-    geom.long = small ? Math.min(h * 0.46, w * 1.08) : Math.min(h * 0.56, w * 0.9);
-    geom.cx = w / 2; geom.cy = h * (small ? 0.41 : 0.47);
+    const short = small && h < 700; // short phones: a smaller slab, a little lower (matches --cy in smash.css)
+    geom.long = small ? Math.min(h * (short ? 0.42 : 0.46), w * 1.08) : Math.min(h * 0.56, w * 0.9);
+    geom.cx = w / 2; geom.cy = h * (short ? 0.435 : small ? 0.41 : 0.47);
     pose.scale = (geom.long * stage.wpp()) / SLAB.w;
     stage.toWorld(geom.cx, geom.cy, tmp);
     pose.cx = tmp.x; pose.cy = tmp.y;
     size.knife = pose.scale * 0.8; size.gun = pose.scale * 0.86; size.ketchup = pose.scale * 0.6;
     tools.knife.scale.setScalar(size.knife);
     tools.gun.scale.setScalar(size.gun);
-    size.hammer = pose.scale * 0.72; size.flame = pose.scale * 0.8; size.drill = pose.scale * 0.8; size.bomb = pose.scale * 0.95;
-    tools.hammer.scale.setScalar(size.hammer);
-    tools.flame.scale.setScalar(size.flame);
-    tools.drill.scale.setScalar(size.drill);
+    size.sword = pose.scale * 0.8; size.flame = pose.scale * 0.8; size.glove = pose.scale * 0.8; size.rocket = pose.scale * 0.85;
+    for (const k of ['sword', 'flame', 'glove', 'rocket']) tools[k].scale.setScalar(size[k]);
   }
   layout();
   window.addEventListener('resize', layout);
@@ -436,22 +439,28 @@ function makeView3D() {
 
     // the unlockable tools; "gone" is how far each has been carried off for a replacement
     const gone = (k) => away[k].k;
-    { // sledgehammer: swings about the far end of its shaft
-      const s = size.hammer, c = Math.cos(HAMMER_HOLD), n = Math.sin(HAMMER_HOLD), g = gone('hammer');
-      tools.hammer.position.set(target.x + (c * HAMMER_PIVOT.x - n * HAMMER_PIVOT.y) * s + g * 2.4 * S0, target.y + (n * HAMMER_PIVOT.x + c * HAMMER_PIVOT.y) * s - g * 1.1 * S0, zh);
-      tools.hammer.rotation.z = HAMMER_HOLD - swing.k * 0.5 - g * 1.2;
+    { // sword: thrust in along its length with a twist of the wrist
+      const g = gone('sword'), back = rake.k * 0.3 * S0;
+      tools.sword.position.set(target.x + Math.cos(SWORD_ANGLE) * back + g * 2.4 * S0, target.y + Math.sin(SWORD_ANGLE) * back - g * 0.9 * S0, zh);
+      tools.sword.rotation.z = SWORD_ANGLE + (1 - rake.k) * 0.22 + g * 1.5;
     }
     tools.flame.position.set(target.x + gone('flame') * 2.4 * S0, target.y - gone('flame') * 1.2 * S0, zh);
     tools.flame.rotation.z = FLAME_AIM + gone('flame') * 1.5;
-    parts.flame.scale.setScalar((0.4 + burn.k * 0.75) * (0.9 + R() * 0.2)); // a pilot flame that flares on each burst
-    tools.drill.position.set(target.x + Math.cos(DRILL_HOLD) * bore.k * 0.1 * S0 + gone('drill') * 2.4 * S0, target.y + Math.sin(DRILL_HOLD) * bore.k * 0.1 * S0 - gone('drill') * 1.1 * S0, zh);
-    tools.drill.rotation.z = DRILL_HOLD + gone('drill') * 1.4;
-    parts.bitSpin.rotation.x += (4 + whirl.k * 70) * dt;
-    { // grenade: waits in the hand to the lower right, and is tossed at the aim point
-      const hx = target.x + 0.4 * S0, hy = target.y - 0.32 * S0, g = gone('bomb');
-      tools.bomb.position.set(hx + (target.x - hx) * lob.k + g * 2.4 * S0, hy + (target.y - hy) * lob.k - g * 1.2 * S0, zh);
-      tools.bomb.rotation.z = 0.35 + lob.k * 4;
-      tools.bomb.scale.setScalar(Math.max(0.001, size.bomb * (1 - lob.k * 0.5) * pop.k));
+    parts.flame.scale.setScalar(parts.flameSize * (0.4 + Math.max(burn.k, flameOn ? 1 : 0) * 0.75) * (0.9 + R() * 0.2)); // a pilot flame that roars while the button is held
+    { // power glove: held off to the lower right like the revolver; the blast reaches from the palm to the aim point
+      const g = gone('glove');
+      tools.glove.position.set(target.x + (0.5 + push.k * 0.06) * S0 + g * 2.4 * S0, target.y - 0.24 * S0 - g * 1.2 * S0, zh);
+      tools.glove.rotation.z = GUN_AIM - push.k * 0.12 + g * 1.4;
+      parts.gloveBeam.visible = blast.k > 0.02;
+      parts.gloveBeam.scale.set((Math.hypot(0.5, 0.24) * S0) / size.glove, 0.4 + blast.k * 0.9, 0.4 + blast.k * 0.9);
+      parts.beamMat.opacity = Math.min(1, blast.k * 1.3);
+    }
+    { // rocket launcher: shouldered at the lower right; the rocket itself flies down the line of fire
+      const g = gone('rocket');
+      tools.rocket.position.set(target.x + (0.62 + thump.k * 0.07) * S0 + g * 2.4 * S0, target.y - 0.3 * S0 - g * 1.2 * S0, zh);
+      tools.rocket.rotation.z = ROCKET_AIM - thump.k * 0.16 + g * 1.4;
+      parts.rocketShot.visible = shot.k > 0 && shot.k < 1;
+      parts.rocketShot.position.x = (-Math.hypot(0.62, 0.3) * S0 / size.rocket) * shot.k;
     }
 
     if (chip) { // the broken end of the blade, spinning away
@@ -479,19 +488,17 @@ function makeView3D() {
     stage.render();
   });
 
-  const POWER = { knife: 0.45, bolt: 1.7, gun: 0.85, ketchup: 0.3, hammer: 1.6, flame: 0.2, drill: 0.5, bomb: 2.4 };
-  // A part that has broken off: a copy of it keeps its place for a moment, then spins away.
-  const flyOff = (mesh) => {
-    mesh.updateWorldMatrix(true, false);
-    const piece = mesh.clone();
-    mesh.matrixWorld.decompose(piece.position, piece.quaternion, piece.scale);
-    if (chip) stage.scene.remove(chip.mesh);
-    stage.scene.add(piece);
-    chip = { mesh: piece, v: new THREE.Vector3(-1.4, 2.6, 0.5).multiplyScalar(pose.scale), age: 0 };
-  };
+  const POWER = { knife: 0.45, bolt: 1.7, gun: 0.85, ketchup: 0.3, sword: 0.7, flame: 0.12, glove: 1.1, rocket: 2.4 };
   let want = null;
   return {
     setWeapon(w) { weapon = w; },
+    aim,
+    setBurning(v) { flameOn = v; },
+    /** fetch the larger models a hundred hits before they unlock */
+    preload(hits) {
+      if (hits >= 100 && !asked.flame) { asked.flame = true; loadFlameGun(tools, parts); }
+      if (hits >= 300 && !asked.rocket) { asked.rocket = true; loadRocket(tools, parts); }
+    },
     /** play the attack; returns where on the slab it landed, or null for a miss */
     attack(x, y) {
       aim(x, y);
@@ -505,19 +512,17 @@ function makeView3D() {
         setTimeout(() => { parts.flash.visible = false; }, 55);
       } else if (weapon === 'ketchup') {
         gsap.fromTo(squeeze, { k: 0.78 }, { k: 1, duration: 0.4, ease: 'elastic.out(1, 0.4)', overwrite: true });
-      } else if (weapon === 'hammer') {
-        gsap.timeline({ overwrite: true }).to(swing, { k: -0.03, duration: 0.055, ease: 'power2.in' }).to(swing, { k: 1, duration: 0.3, ease: 'power2.out' });
+      } else if (weapon === 'sword') {
+        gsap.timeline({ overwrite: true }).to(rake, { k: -0.05, duration: 0.05, ease: 'power2.in' }).to(rake, { k: 1, duration: 0.22, ease: 'power2.out' });
       } else if (weapon === 'flame') {
         gsap.fromTo(burn, { k: 1 }, { k: 0, duration: 0.45, ease: 'power2.out', overwrite: true });
-      } else if (weapon === 'drill') {
-        gsap.fromTo(whirl, { k: 1 }, { k: 0, duration: 0.55, ease: 'power1.out', overwrite: true });
-        gsap.timeline({ overwrite: true }).to(bore, { k: 0, duration: 0.05 }).to(bore, { k: 1, duration: 0.24, ease: 'power2.out' });
-      } else if (weapon === 'bomb') {
-        lobTl?.kill();
-        lobTl = gsap.timeline()
-          .fromTo(lob, { k: 0 }, { k: 1, duration: 0.11, ease: 'power1.in' })
-          .set(pop, { k: 0 }).set(lob, { k: 0 })
-          .to(pop, { k: 1, duration: 0.3, ease: 'back.out(2)' }, '+=0.14'); // the next one comes to hand
+      } else if (weapon === 'glove') {
+        gsap.fromTo(blast, { k: 1 }, { k: 0, duration: 0.28, ease: 'power2.out', overwrite: true });
+        gsap.fromTo(push, { k: 1 }, { k: 0, duration: 0.3, ease: 'power2.out', overwrite: true });
+      } else if (weapon === 'rocket') {
+        shotTl?.kill();
+        shotTl = gsap.timeline().fromTo(shot, { k: 0.001 }, { k: 1, duration: 0.12, ease: 'power1.in' }).set(shot, { k: 0 });
+        gsap.fromTo(thump, { k: 1 }, { k: 0, duration: 0.45, ease: 'power2.out', overwrite: true });
       }
       pointRay(x, y);
       const hit = ray.intersectObject(slab.mesh, false)[0];
@@ -531,6 +536,7 @@ function makeView3D() {
       if (w === 'knife') {
         const piece = new THREE.Mesh(parts.blade.geometry, parts.bladeMat);
         piece.position.copy(tools.knife.position); piece.quaternion.copy(tools.knife.quaternion); piece.scale.copy(tools.knife.scale); piece.scale.x *= 0.55;
+        if (chip) stage.scene.remove(chip.mesh); // never leave an earlier tip hanging in the air
         stage.scene.add(piece);
         chip = { mesh: piece, v: new THREE.Vector3(-1.4, 2.6, 0.5).multiplyScalar(pose.scale), age: 0 };
         parts.blade.scale.x = 0.45; parts.blade.position.x = 0.74 * 0.55; // what is left on the handle
@@ -565,18 +571,7 @@ function makeView3D() {
           .to(away.ketchup, { k: 1, duration: 0.4, ease: 'power2.in' })
           .add(() => { if (opt.color) parts.sauceMat.color.set(opt.color); }) // the next bottle is a different sauce
           .to(away.ketchup, { k: 0, duration: 0.4, ease: 'power3.out' }, '+=0.15');
-      } else if (w === 'hammer' || w === 'drill') { // the head flies off, or the bit snaps: the broken part spins away and a new tool comes in
-        const part = w === 'hammer' ? parts.hammerHead : parts.bit;
-        flyOff(part);
-        part.visible = false;
-        gsap.timeline({ delay: 0.3 })
-          .to(away[w], { k: 1, duration: 0.3, ease: 'power2.in' })
-          .add(() => {
-            part.visible = true;
-            if (w === 'hammer') { shaftIdx += 1; parts.shaftMat.color.set(SHAFT_COLOURS[shaftIdx % SHAFT_COLOURS.length]); }
-          })
-          .to(away[w], { k: 0, duration: 0.4, ease: 'power3.out' });
-      } else if (w === 'flame' || w === 'bomb') { // empty: carried off, and a full one brought back
+      } else if (w === 'sword' || w === 'flame' || w === 'glove' || w === 'rocket') { // blunt or empty: carried off, and brought back ready
         gsap.timeline({ delay: 0.25 })
           .to(away[w], { k: 1, duration: 0.4, ease: 'power2.in' })
           .to(away[w], { k: 0, duration: 0.4, ease: 'power3.out' }, '+=0.3');
@@ -661,6 +656,9 @@ function makeViewFlat() {
   flat.addEventListener('pointerdown', (e) => strike(e.clientX, e.clientY));
   return {
     setWeapon() {},
+    aim() {},
+    setBurning() {},
+    preload() {},
     toolEvent() {},
     attack(x, y) { const uv = uvAt(x, y); if (uv) gsap.fromTo(flat, { scale: 0.95 }, { scale: 1, duration: 0.3, ease: 'elastic.out(1.4, 0.4)', overwrite: true }); return uv; },
     uvAt,
@@ -679,15 +677,25 @@ const RULES = {
   bolt: { max: 20, wait: 3, sound: 'recharge' },       // the storm has to recharge
   gun: { max: 20, wait: 1.75, sound: 'reload' },      // twenty shots, then a reload
   ketchup: { max: 10, wait: 1.3, sound: 'sputter' },  // one bottle
-  hammer: { max: 12, wait: 1.3, sound: 'clunk' },     // the head works loose
-  flame: { max: 10, wait: 2.2, sound: 'hiss' },       // one can of gas
-  drill: { max: 14, wait: 1.2, sound: 'snap' },       // the bit snaps
-  bomb: { max: 5, wait: 2.6, sound: 'reload' },       // one crate of grenades
+  sword: { max: 15, wait: 1.2, sound: 'snap' },       // the edge gives out
+  flame: { max: 1, wait: 2.2, sound: 'hiss' },        // one can of gas, measured in seconds (see FUEL), not shots
+  glove: { max: 12, wait: 2, sound: 'drain' },        // the power cell runs down
+  rocket: { max: 4, wait: 2.6, sound: 'reload' },     // four rockets
 };
+// The blowtorch is held, not tapped: one can burns for this many seconds, landing a hit every "tick".
+const FUEL = { max: 3, tick: 0.15 };
+let fuel = FUEL.max, burning = null; // burning = { x, y, acc, sound } while the fire button is held
 const ammo = Object.fromEntries(Object.entries(RULES).map(([k, r]) => [k, r.max]));
-const lockedUntil = {}, outCount = {}, outDue = {};
+const lockedUntil = {};
+let outs = 0, outDue = false; // how many weapons have been emptied, whichever they were
 const dockBtn = (w) => document.querySelector(`#arsenal [data-w="${w}"]`);
-const renderAmmo = (w) => { dockBtn(w).querySelector('.ammo').textContent = ammo[w]; };
+const renderAmmo = (w) => {
+  if (w !== 'flame') { dockBtn(w).querySelector('.ammo').textContent = ammo[w]; return; }
+  const left = `scaleX(${Math.max(0, fuel / FUEL.max).toFixed(3)})`; // the torch shows a bar, on its button and under the flame
+  dockBtn(w).querySelector('.ammo').textContent = '';
+  dockBtn(w).querySelector('.fuel b').style.transform = left;
+  $('#gauge i').style.transform = left;
+};
 Object.keys(RULES).forEach(renderAmmo);
 
 function runOut(w) {
@@ -703,13 +711,15 @@ function runOut(w) {
     view.toolEvent(w);
   }
   sfx[rule.sound]();
-  // Say so the first time, then only every tenth: otherwise these lines drown out the taunts.
-  outCount[w] = (outCount[w] || 0) + 1;
-  if (outCount[w] % 10 === 1) outDue[w] = true;
-  const announce = outDue[w] && bubbleFree(); // never cuts a taunt short; waits for the next run-out instead
-  if (announce) { outDue[w] = false; say(t(`ev.${w}`), ms + 1600); }
+  // Until ten weapons have been emptied (any of them, however often you switch) only taunts are
+  // shown; then one reload line, and again after every ten.
+  outs += 1;
+  if (outs % 10 === 0) outDue = true;
+  const announce = outDue && bubbleFree(); // never cuts a taunt short; waits for the next run-out instead
+  if (announce) { outDue = false; say(t('ev.' + w), ms + 1600); }
   setTimeout(() => {
     ammo[w] = rule.max;
+    if (w === 'flame') fuel = FUEL.max;
     renderAmmo(w);
     btn.classList.remove('is-out');
     gsap.set(btn.querySelector('.cool'), { scaleX: 0 });
@@ -735,7 +745,7 @@ document.addEventListener('keydown', (e) => { const w = Object.keys(WEAPONS)[Num
 
 // ---------- Unlocks: four more weapons, one for every hundred hits ----------
 const WANTED = localStorage.getItem('gq.weapon'); // what the player had in hand on the last visit
-const UNLOCK = { hammer: 100, flame: 200, drill: 300, bomb: 400 };
+const UNLOCK = { sword: 100, flame: 200, glove: 300, rocket: 400 };
 function unlocked(w) { return S.hits >= (UNLOCK[w] || 0); }
 let openCount = -1;
 function renderLocks(celebrate = false) {
@@ -751,6 +761,7 @@ function renderLocks(celebrate = false) {
     else { b.removeAttribute('title'); renderAmmo(w); }
   });
   if (!unlocked(S.weapon)) setWeapon('knife');
+  view.preload(S.hits);
   if (grew && celebrate) { // just earned: announce it and make its button jump
     const w = open[open.length - 1];
     toast(t('unlock.toast', { name: t('w.' + w) }), 2.4);
@@ -782,17 +793,17 @@ const IMPACT = {
   bolt: (x, y) => { lightning(x, y); puff(x, y, 1.3, 'spark'); flashScreen(0.6); sfx.thunder(); shake(14); },
   gun: (x, y) => { puff(x, y, 0.9, 'spark'); sfx.shot(); shake(6); },
   ketchup: (x, y) => { puff(x, y, 1.1, 'sauce'); sfx.squirt(); },
-  hammer: (x, y) => { puff(x, y, 1.2, 'dust'); sfx.thud(); shake(13); },
-  flame: (x, y) => { puff(x, y, 0.9, 'fire'); sfx.roar(); },
-  drill: (x, y) => { puff(x, y, 0.7, 'spark'); sfx.whirr(); shake(2); },
-  bomb: (x, y) => setTimeout(() => { puff(x, y, 2.2, 'fire'); puff(x, y, 1.3, 'smoke'); puff(x, y, 1.2, 'spark'); flashScreen(0.75); sfx.boom(); shake(24); }, 100), // when the toss lands
+  sword: (x, y) => { puff(x, y, 0.65, 'spark'); sfx.slash(); shake(5); },
+  flame: (x, y, held) => { puff(x, y, held ? 0.5 : 0.9, 'fire'); if (!held) sfx.roar(); },                             // while held, the roar is kept going by the burn loop
+  glove: (x, y) => { puff(x, y, 1.0, 'spark'); flashScreen(0.28); sfx.blast(); shake(8); },
+  rocket: (x, y) => { sfx.launch(); setTimeout(() => { puff(x, y, 2.2, 'fire'); puff(x, y, 1.3, 'smoke'); puff(x, y, 1.2, 'spark'); flashScreen(0.75); sfx.boom(); shake(24); }, 120); }, // the blast, once the rocket arrives
 };
 
 // The pistol's sight: follows the mouse, or sits where you last tapped.
 const reticle = $('#reticle');
 function moveReticle(x, y) {
   const m = $('#main').getBoundingClientRect();
-  gsap.set(reticle, { x: x - m.left, y: y - m.top });
+  gsap.set([reticle, '#gauge'], { x: x - m.left, y: y - m.top });
 }
 $('#main').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') moveReticle(e.clientX, e.clientY); });
 moveReticle(window.innerWidth / 2, window.innerHeight * 0.45);
@@ -851,7 +862,7 @@ setInterval(() => {
 // ---------- Attacking ----------
 // Phones only buzz for a real touch; asking at any other time just logs a browser warning.
 const buzz = (pattern) => { if (!lite && navigator.vibrate && navigator.userActivation?.isActive) navigator.vibrate(pattern); };
-function strike(x, y) {
+function strike(x, y, held = false) {
   if (!S.playing || S.done) return;
   sfx.unlock();
   const w = S.weapon;
@@ -868,15 +879,22 @@ function strike(x, y) {
   S.hits += 1; S.pending += 1;
   document.documentElement.classList.add('playing');
   renderHits();
-  IMPACT[w](x, y);
+  IMPACT[w](x, y, held);
   mark(w, uv);
-  buzz(w === 'bolt' || w === 'bomb' || w === 'hammer' ? 30 : 10);
+  buzz(w === 'bolt' || w === 'rocket' ? 30 : 10);
   gsap.fromTo('#plus', { scale: 0.5, opacity: 1 }, { scale: 1.12, opacity: 0, duration: 0.5, ease: 'power2.out', overwrite: true });
   drawCracks();
 
-  ammo[w] -= 1;
-  renderAmmo(w);
-  const announced = ammo[w] <= 0 && runOut(w); // true only when the run-out line was actually shown
+  let announced = false; // true only when a run-out line was actually shown
+  if (w === 'flame') { // the torch spends burning time, not shots (a single tap costs one tick)
+    if (!held) fuel -= FUEL.tick;
+    renderAmmo(w);
+    if (fuel <= 0) { fuel = 0; stopBurn(); announced = runOut(w); }
+  } else {
+    ammo[w] -= 1;
+    renderAmmo(w);
+    announced = ammo[w] <= 0 && runOut(w);
+  }
 
   const level = levelFor(S.hits);
   if (level !== S.level) applyLevel(level, true);
@@ -885,12 +903,79 @@ function strike(x, y) {
 
   if (S.hits >= GOAL) finish();
 }
+// The blowtorch: press and hold to burn, drag to move the flame. The gas runs down for as long as
+// the button is held, whether or not the flame is on the slab.
+function startBurn(x, y) {
+  if (burning || !S.playing || S.done) return;
+  moveReticle(x, y);
+  if (performance.now() < (lockedUntil.flame || 0)) { sfx.dry(); return; } // a new can is still on its way
+  sfx.unlock(); sfx.roar();
+  burning = { x, y, acc: FUEL.tick, sound: setInterval(() => sfx.roar(), 380) };
+  view.setBurning(true);
+}
+function stopBurn() {
+  if (!burning) return;
+  clearInterval(burning.sound);
+  burning = null;
+  view.setBurning(false);
+}
+gsap.ticker.add((time, dtMs) => {
+  if (!burning) return;
+  if (!S.playing || S.done || S.weapon !== 'flame') return stopBurn();
+  const dt = Math.min(dtMs, 100) / 1000;
+  fuel -= dt;
+  burning.acc += dt;
+  if (burning.acc >= FUEL.tick) { burning.acc -= FUEL.tick; strike(burning.x, burning.y, true); }
+  if (burning) { renderAmmo('flame'); if (fuel <= 0) { fuel = 0; stopBurn(); runOut('flame'); } }
+});
 if (webgl) {
   const canvas = $('#game');
-  canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); strike(e.clientX, e.clientY); });
-  canvas.addEventListener('keydown', (e) => {
-    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); strike(...view.centre()); }
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (S.weapon !== 'flame') return strike(e.clientX, e.clientY);
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* not a real pointer */ }
+    startBurn(e.clientX, e.clientY);
   });
+  canvas.addEventListener('pointermove', (e) => { // dragging the flame across the slab
+    if (!burning) return;
+    burning.x = e.clientX; burning.y = e.clientY;
+    view.aim(e.clientX, e.clientY);
+    moveReticle(e.clientX, e.clientY);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(ev, stopBurn);
+  // Keyboard and TV remote: the arrows move the aim over the slab, OK (Enter or space) fires and can be
+  // held for the flame gun. Stepping down off the foot of the slab moves to the weapons, where left
+  // and right choose, OK picks, and up goes back to the slab.
+  let aimAt = null;
+  const dockButtons = () => [...document.querySelectorAll('#arsenal button:not(.is-locked)')];
+  canvas.addEventListener('keydown', (e) => {
+    const [cx, cy] = view.centre(), g = view.rect();
+    aimAt ||= { x: cx, y: cy };
+    if (e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      $('#main').classList.add('kb');
+      const step = g.long * 0.085, halfW = g.long * 0.22, halfH = g.long * 0.45;
+      if (e.key === 'ArrowDown' && aimAt.y >= cy + halfH - 1) return (dockButtons().find((b) => b.dataset.w === S.weapon) || dockButtons()[0]).focus();
+      aimAt.x = Math.min(cx + halfW, Math.max(cx - halfW, aimAt.x + (e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0)));
+      aimAt.y = Math.min(cy + halfH, Math.max(cy - halfH, aimAt.y + (e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0)));
+      view.aim(aimAt.x, aimAt.y);
+      moveReticle(aimAt.x, aimAt.y);
+      if (burning) { burning.x = aimAt.x; burning.y = aimAt.y; }
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      if (S.weapon === 'flame') { if (!e.repeat) startBurn(aimAt.x, aimAt.y); } else strike(aimAt.x, aimAt.y);
+    }
+  });
+  canvas.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') stopBurn(); });
+  canvas.addEventListener('blur', stopBurn);
+  $('#arsenal').addEventListener('keydown', (e) => {
+    const list = dockButtons(), i = list.indexOf(document.activeElement);
+    if (i < 0) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); list[(i + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length].focus(); }
+    else if (e.key === 'ArrowUp' || e.key === 'Escape') { e.preventDefault(); canvas.focus({ preventScroll: true }); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setWeapon(list[i].dataset.w); canvas.focus({ preventScroll: true }); }
+  });
+  window.addEventListener('resize', () => { aimAt = null; });
 }
 document.addEventListener('contextmenu', (e) => { if (e.target.closest('.arena')) e.preventDefault(); });
 
@@ -978,6 +1063,7 @@ function begin(player, { resumed = false } = {}) {
     return showCoupon(player.coupon);
   }
   S.playing = true;
+  $('#game').focus({ preventScroll: true }); // so a keyboard or TV remote can play straight away
   if (resumed && S.hits > 0) {
     document.documentElement.classList.add('playing');
     say(t('gate.back', { name: S.name.split(' ')[0], hits: S.hits.toLocaleString('en-IN') }));
@@ -1015,6 +1101,9 @@ $('#gateForm').addEventListener('submit', async (e) => {
     btn.disabled = false; btn.textContent = t('gate.start');
   }
 });
+
+// Escape on the sign-up sheet also leads back to the main site.
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#gate').hidden && !document.body.classList.contains('menu-open')) window.location.href = '/'; });
 
 // Sound toggle
 {

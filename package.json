@@ -8,7 +8,8 @@
     "build": "vite build",
     "start": "node server/index.mjs",
     "assets": "node scripts/build-slabs.mjs",
-    "test:api": "node scripts/test-api.mjs"
+    "test:api": "node scripts/test-api.mjs",
+    "screens": "node scripts/screens.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

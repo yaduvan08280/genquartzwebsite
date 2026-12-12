@@ -166,23 +166,6 @@ export function shatter() {
   }
 }
 
-/** Sledgehammer on stone: a deep thud with a hard knock on top. */
-export function thud() {
-  if (!ready()) return;
-  tone(150, 38, 0.28, 1.25, { send: 0.45 });
-  burst(0.05, 1.1, { type: 'lowpass', f0: 900, f1: 200, send: 0.5 });
-  burst(0.02, 0.6, { type: 'highpass', f0: 3000, send: 0.3 });
-  tone(620, 540, 0.09, 0.2, { type: 'triangle', at: 0.01, send: 0.4 });
-}
-/** The hammer head working loose: a ring of iron, then it lands somewhere behind you. */
-export function clunk() {
-  if (!ready()) return;
-  burst(0.03, 0.9, { type: 'highpass', f0: 2200, send: 0.4 });
-  tone(980, 960, 0.5, 0.25, { type: 'sine', send: 0.7 });
-  tone(1470, 1440, 0.35, 0.12, { type: 'sine', send: 0.7 });
-  tone(130, 50, 0.16, 0.8, { at: 0.5, send: 0.4 });
-  burst(0.05, 0.5, { type: 'lowpass', f0: 600, f1: 200, at: 0.5, send: 0.4 });
-}
 /** Blowtorch: a hard jet of burning gas. */
 export function roar() {
   if (!ready()) return;
@@ -196,13 +179,6 @@ export function hiss() {
   burst(0.9, 0.4, { type: 'highpass', f0: 5200, f1: 2200, send: 0.15, attack: 0.02 });
   for (let i = 0; i < 3; i++) burst(0.04, 0.3, { type: 'bandpass', f0: 1800, q: 3, at: 0.5 + i * 0.12, send: 0.1 });
   tick(0.98, 0.5, 2400);
-}
-/** Drill: the motor winding up and the bit screaming on stone. */
-export function whirr() {
-  if (!ready()) return;
-  tone(170, 520, 0.32, 0.34, { type: 'sawtooth', send: 0.15 });
-  tone(340, 1040, 0.32, 0.1, { type: 'square', send: 0.1 });
-  burst(0.3, 0.5, { type: 'bandpass', f0: 3200, f1: 5400, q: 3, at: 0.03, send: 0.2, attack: 0.03 });
 }
 /** Grenade: a flat crack, a huge low boom, the blast rolling away and bits coming down. */
 export function boom() {
@@ -223,4 +199,38 @@ export function pick() {
   if (!ready()) return;
   tick(0, 0.4, 3300);
   tone(240, 180, 0.05, 0.22);
+}
+
+/** Sword: the blade singing through the air, then its edge skating across stone. */
+export function slash() {
+  if (!ready()) return;
+  const p = 0.9 + Math.random() * 0.25;
+  burst(0.06, 0.5, { type: 'highpass', f0: 3000, f1: 7000, send: 0.3, attack: 0.01 });
+  [0, 0.018, 0.036].forEach((at, i) => {
+    burst(0.012, 0.55, { type: 'highpass', f0: 5400, at, send: 0.3 });
+    tone((3300 + i * 620) * p, (3250 + i * 620) * p, 0.2, 0.13, { at, send: 0.5 });
+  });
+  burst(0.09, 0.3, { type: 'bandpass', f0: 7000, f1: 3600, q: 2.5, at: 0.03, send: 0.3 });
+}
+/** Power glove: a rising whine, then the blast leaving the palm. */
+export function blast() {
+  if (!ready()) return;
+  tone(420, 1500, 0.07, 0.25, { type: 'sawtooth', send: 0.3 });
+  burst(0.16, 1.0, { type: 'bandpass', f0: 2400, f1: 500, q: 0.7, at: 0.06, send: 0.6 });
+  tone(260, 70, 0.2, 0.9, { at: 0.06, send: 0.5 });
+  tone(1900, 700, 0.22, 0.2, { type: 'square', at: 0.06, send: 0.5 });
+}
+/** The glove's power cell running down, then charging again. */
+export function drain() {
+  if (!ready()) return;
+  tone(700, 70, 0.5, 0.3, { type: 'sawtooth', send: 0.3 });
+  tone(90, 520, 1.3, 0.14, { type: 'sawtooth', at: 0.6, send: 0.3 });
+  tone(880, 1320, 0.14, 0.18, { type: 'triangle', at: 1.86, send: 0.6 });
+}
+/** Rocket leaving the tube: the kick, then the motor tearing away. */
+export function launch() {
+  if (!ready()) return;
+  tone(180, 50, 0.16, 1.0, { send: 0.4 });
+  burst(0.05, 1.1, { type: 'lowpass', f0: 1200, f1: 300, send: 0.5 });
+  burst(0.32, 0.8, { type: 'bandpass', f0: 600, f1: 3200, q: 0.6, at: 0.02, send: 0.6, attack: 0.02 });
 }

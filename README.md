@@ -5,7 +5,7 @@ Home page with a scroll-driven 3D slab, the Smash the Slab game, and a sales das
 | Page | Address | What it is |
 | --- | --- | --- |
 | Home | `/` | Hero, slab browser with collections, film and photo gallery, about, quartz difference, zero silica, enquiry form |
-| Game | `/smash` | Knife, thunderbolt, pistol, ketchup and four unlockable weapons: 1,000 hits to break the slab and win a 7.5% coupon |
+| Game | `/smash` | Knife, thunderbolt, pistol, ketchup and four unlockable weapons (sword, flame gun, power glove, rocket launcher): 1,000 hits to break the slab and win a 7.5% coupon |
 | Dashboard | `/admin` | Players, coupons, enquiries. Password protected |
 | Privacy | `/privacy` | Short privacy note linked from the forms |
 
@@ -30,19 +30,36 @@ The dashboard password is the `ADMIN_PASSWORD` line in the `.env` file. Change i
 - **Game rules (hits needed, coupon days, level speed):** `shared/game.mjs`.
   The discount text (7.5%, 2 slabs) also appears in `src/lib/strings.js`.
 - **Colour themes:** `src/lib/themes.js`.
+- **Screen sizes:** the site is built to fit from a 320 px phone to a 4K TV.
+  - Phones and upright tablets (up to 900 px wide) use the stacked layout at the foot of each stylesheet.
+  - Very large screens are handled by one number, `--k` in `src/styles/base.css`: every px size in
+    the stylesheets is multiplied by it (the small plugin in `vite.config.js` does this), and it grows
+    only when the window is both wide and tall enough. On a 4K TV it is 2, so the 1080p design is
+    simply twice as big.
+  - `node scripts/screens.mjs` opens every page at ten sizes in headless Chrome, checks for sideways
+    scrolling, cut-off text and tap targets under 44 px, and saves screenshots to `screenshots/`
+    (open `screenshots/index.html`). The comment at the top of that file says how to point it at a
+    throwaway copy of the site so no test data reaches the real database.
+- **Playing the game without a mouse:** arrow keys move the aim, Enter or space fires (hold it for the
+  flame gun), down from the foot of the slab reaches the weapons, left and right choose one, Enter
+  picks it. Number keys 1 to 8 also pick weapons. This is what a TV remote sends too.
 - **Dark cinema mode:** the round moon button at the left of the header. The look is in
   `src/styles/noir.css`; which torches each section gets is the `data-torch` attribute on that
   section in `index.html` (the names are listed at the top of `src/lib/noir.js`).
-- **Page locks:** on desktop each block marked `data-snap` in `index.html` fills one screen and
-  the wheel moves one block at a time going down; scrolling back up is free. See "page locks" in
-  `src/home.js` and the "Desktop: one section per screen" block in `src/styles/home.css`.
+- **Section sizes:** on desktop each block marked `data-snap` in `index.html` fills one screen
+  (the "Desktop: one section per screen" block in `src/styles/home.css`). Scrolling is free; nothing
+  locks the page to a section.
 - **Game goal and unlocks:** `GOAL` in `shared/game.mjs` (1,000 hits; restart the server after
   changing it). The four extra weapons and the hits that open them are `UNLOCK` in `src/smash.js`;
   shots before a reload are `RULES` in the same file.
 - **Hero headline:** "Quartz for" stays fixed and the rest rotates every five seconds. The list is
   `hero.rot` in `src/lib/strings.js` (one list for English, one for Hindi).
+- **Supplied 3D models:** the originals are in `source/models/` (revolver, sword, flame gun, rocket
+  launcher). `node scripts/build-models.mjs` rebuilds the lighter web copies in `public/models/`.
+  How each one is turned and sized is at the foot of `src/lib/tools3d.js`. Delete a file from
+  `public/models/` and the game falls back to a plain built-in shape for that weapon.
 - **Revolver model:** the original is `source/models/Low_Poly_Revolver.usdz`. Run
-  `node scripts/build-revolver.mjs` to rebuild the web copy (`public/models/revolver.usdz`,
+  `node scripts/build-models.mjs` to rebuild the web copy (`public/models/revolver.usdz`,
   textures shrunk from 8 MB to 1.5 MB). Drop in another .usdz and adjust `loadRevolver` in
   `src/lib/tools3d.js` if you ever change the gun.
 - **Game weapons:** rules (rounds per magazine, knife life, recharge time) are the `RULES` table
@@ -96,3 +113,28 @@ npm run test:api     # sign-up, hit saving, rate cap, coupon, dashboard, CSV exp
 The server, not the browser, keeps the hit count. It accepts at most 25 hits per second per
 player, so reaching 1,000 takes at least about 40 seconds of activity. A script can still tap
 at that speed, so treat a coupon as valid only if it shows as Active in the dashboard.
+
+## Hosting from this laptop
+
+genquartz.com and www.genquartz.com are served from this computer through a Cloudflare Tunnel.
+
+- **What runs:** `scripts/live.mjs` keeps two things going and restarts either if it stops: the
+  built site on port 8080, and the tunnel (`cloudflared`) that connects the domain to it.
+- **When it starts:** the Windows task "GenQuartz live site" starts it each time you sign in to
+  Windows. To start it by hand, double-click `live.cmd`. To stop it, open Task Scheduler, find the
+  task and choose End.
+- **Its data:** the public site keeps players, coupons and enquiries in `data-live/` (the
+  development server uses `data/`). Copy `data-live/` somewhere safe regularly: it is the only
+  copy. `data-live/live.log` records starts, stops and errors.
+- **After changing the site:** run `npm run build`, then restart the task (End, then Run) so the
+  server picks up changes to anything in `server/` or `shared/`. Page and style changes are live
+  as soon as the build finishes.
+- **The tunnel's settings** are outside this folder, in `C:\Users\Admin\.cloudflared\`:
+  `genquartz.yml` (which addresses go where) and two secret files that must never be shared.
+- **The site is only up while this computer is on, awake and online.** Sleep on mains power is
+  turned off. Closing the lid, a power cut or a Windows restart takes the site down until someone
+  signs in again.
+- **Going back to the old placeholder page:** in Cloudflare, DNS, Records for genquartz.com, delete
+  the two "Tunnel" records named genquartz.com and www, and add two A records for genquartz.com
+  pointing to 13.248.243.5 and 76.223.105.230 (proxied), plus whatever www pointed to at GoDaddy.
+  The email records (MX, SRV, TXT, email) were not changed.

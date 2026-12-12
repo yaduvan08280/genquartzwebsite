@@ -40,7 +40,9 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
    read. They sit on a layer of their own: every letter is stroked and then filled over its own
    stroke, which leaves only the outer edge of the word (no lines where letter parts overlap). The
    blend mode makes the fill vanish against the stone, and the mask keeps it all to the slab's width. */
-.hero__h--line { z-index: 6; pointer-events: none; color: transparent; mix-blend-mode: multiply; transition: opacity 0.3s; }
+/* No CSS fade on this layer's opacity: the opening animation (GSAP, in home.js) animates opacity too,
+   and the two together left the outlines stuck almost invisible. */
+.hero__h--line { z-index: 6; pointer-events: none; color: transparent; mix-blend-mode: multiply; opacity: 0.18; } /* opacity = how strong the outlines are: 1 is solid black, 0 is none */
 .hero__h--line .f { visibility: hidden; }
 .hero__h--line .rot:not(.f) {
   --sw: min(30svh, 40vw);
@@ -50,7 +52,7 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
 }
 .slab-dark .hero__h--line { mix-blend-mode: screen; }                 /* black stone: pale outlines instead */
 .slab-dark .hero__h--line .rot:not(.f) { color: #000; -webkit-text-stroke-color: #fcefec; }
-.scrolled .hero__h--line { opacity: 0; }                              /* the slab has left for the frame */
+.scrolled .hero__h--line { visibility: hidden; }                              /* the slab has left for the frame */
 /* The last word crosses the slab, so it takes an ink that contrasts with the stone. */
 .hero__h--front .f { color: var(--on-slab); }
 .lang-hi .hero__h { font-size: min(14vw, 24svh); line-height: 1.08; font-weight: 700; }
@@ -84,7 +86,7 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
 .chips { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .chip-btn {
   font-family: var(--f-head); font-weight: 500; font-size: 20px; line-height: 1; text-transform: uppercase; letter-spacing: 0.03em;
-  padding: 10px 16px 6px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 75%, transparent); white-space: nowrap;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px 4px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 75%, transparent); white-space: nowrap;
   transition: background 0.25s, color 0.25s, transform 0.3s var(--ease);
 }
 .chip-btn b { font-weight: 500; opacity: 0.6; margin-left: 5px; }
@@ -257,14 +259,14 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
 .field--wide { grid-column: 1 / -1; }
 .field > span { font-family: var(--f-head); font-weight: 500; font-size: 18px; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.03em; color: var(--pink); }
 .field input, .field select, .field textarea {
-  width: 100%; background: transparent; color: var(--blush); font: inherit; font-size: 18px;
+  width: 100%; min-height: 44px; background: transparent; color: var(--blush); font: inherit; font-size: 18px;
   border: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--blush) 55%, transparent); border-radius: 0; padding: 8px 0 10px; resize: vertical;
 }
 .field select { appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fcefec' stroke-width='1.6'/%3E%3C/svg%3E") right 4px center / 12px no-repeat; padding-right: 26px; }
 .field select option { color: #1e1e1e; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-bottom-color: var(--pink); box-shadow: 0 1.5px 0 var(--pink); }
 .field.bad input { border-bottom-color: #ff9d8a; }
-.check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; opacity: 0.9; cursor: pointer; }
+.check { display: flex; gap: 12px; align-items: center; min-height: 44px; font-size: 15px; line-height: 1.45; opacity: 0.9; cursor: pointer; }
 .check input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: #f9cfcb; }
 .form__msg { min-height: 1.5em; font-size: 15.5px; color: #ffb3a3; }
 .form__msg.ok { color: #a9d59b; }
@@ -280,16 +282,16 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
 .foot__brand .logo { width: 150px; height: 104px; color: var(--pink); margin-bottom: 12px; }
 .foot__brand p { opacity: 0.7; }
 .foot__col .label { color: var(--pink); margin-bottom: 10px; }
-.foot a { text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
-.foot a:hover { border-bottom-color: currentColor; }
-.foot__social { display: flex; gap: 14px; }
-.foot__social a { width: 26px; height: 26px; border: 0; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.foot__social { display: flex; gap: 2px; margin-left: -9px; }
+.foot__social a { width: 44px; height: 44px; padding: 9px; }
+.foot__col p { line-height: 1.2; }
 .foot__legal { grid-column: 1 / -1; margin-top: 22px; padding-top: 20px; border-top: 1px dashed color-mix(in srgb, var(--blush) 35%, transparent); font-size: 14px; opacity: 0.75; display: flex; flex-wrap: wrap; gap: 6px 22px; }
 
 /* ---------- Desktop: one section per screen ----------
    Each block marked data-snap in index.html is sized from the screen height, so it fills the window
-   exactly and the scroll can lock onto it (see "page locks" in home.js). If a window is too short
-   for a block, the block simply grows and scrolls freely inside. */
+   exactly. Scrolling itself is free. If a window is too short for a block, the block simply grows. */
 @media (min-width: 901px) {
   .about { padding: 0; }
   .about__say, .about__who { min-height: 100svh; display: grid; align-content: center; padding: calc(var(--hdr-h) + 2svh) var(--pad) 4svh; }
@@ -314,10 +316,10 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
   .diff__grid { margin-top: min(clamp(36px, 6vw, 84px), 7svh); }
   .diff__grid svg { width: min(clamp(64px, 6.4vw, 104px), 12svh); }
 
-  .zero { min-height: 62svh; padding: calc(var(--hdr-h) + 2svh) var(--pad) 2svh; }
+  .zero { min-height: 56svh; padding: calc(var(--hdr-h) + 2svh) var(--pad) 2svh; }
   .zero__seal { width: min(clamp(170px, 22vw, 330px), 34svh); }
   .zero__title { font-size: min(clamp(42px, 8vw, 150px), 15svh); }
-  .wall { height: 38svh; margin-top: 0; }
+  .wall { height: max(420px, 78svh); margin-top: 0; } /* the wall of slabs: a tall band of its own */
 
   .teaser { margin: calc(var(--hdr-h) + 12px) var(--pad) 24px; min-height: calc(100svh - var(--hdr-h) - 36px); align-content: center; padding-block: clamp(30px, 8svh, 150px); }
   .teaser__title { font-size: min(clamp(34px, 7.2vw, 132px), 15svh); }
@@ -334,6 +336,16 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
   .foot { width: 100%; padding-top: clamp(24px, 5svh, 100px); padding-bottom: clamp(30px, 6svh, 86px); }
 }
 
+/* Tablets held sideways and small laptops (901 to 1400 wide): the side button is smaller and the
+   slab details keep clear of it. */
+@media (min-width: 901px) and (max-width: 1400px) {
+  .nexttab { width: 64px; height: 132px; padding-left: 16px; }
+  .nexttab svg { width: 30px; height: 40px; }
+  .nexttab:hover { width: 74px; }
+  .slabs { column-gap: clamp(20px, 3vw, 60px); padding-right: calc(var(--pad) + 58px); }
+  .slabs__right { max-width: 340px; }
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 900px) {
   /* Phones: the headline sits above the slab so every word stays readable; only the last
@@ -345,11 +357,11 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
   .hero__slot { top: 59%; width: min(24svh, 46vw); height: min(48svh, 92vw); }
   .badge { width: 92px; height: 92px; left: 14px; bottom: 19svh; }
   .badge i { width: 18px; height: 18px; }
-  .hero__sub { bottom: max(11.5svh, 88px); }
+  .hero__sub { bottom: max(11.5svh, 88px); font-size: clamp(15px, 5.3vw, 30px); } /* always one line, even at 320 px */
 
   .slabs { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 26px; padding: calc(var(--hdr-h) + 22px) var(--pad) 84px; }
   .chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; width: calc(100% + var(--pad) * 2); margin-inline: calc(var(--pad) * -1); padding: 2px var(--pad) 6px; scrollbar-width: none; }
-  .chip-btn { font-size: 18px; padding: 9px 13px 5px; }
+  .chip-btn { font-size: 18px; padding: 8px 13px 4px; }
   .slabs__left { justify-self: center; text-align: center; max-width: 100%; }
   .slabs__eyebrow { margin-bottom: 14px; }
   .slabs__name { font-size: clamp(30px, 10.4vw, 58px); }
@@ -360,7 +372,10 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
   .slabs__right { max-width: 480px; width: 100%; text-align: center; display: grid; justify-items: center; }
   .slabs__desc { min-height: 0; }
   .spec { width: 100%; text-align: left; }
-  .nexttab { top: 54%; width: 54px; height: 112px; padding-left: 13px; }
+  .pager, .pager__row { width: 100%; }
+  .pager__row { justify-content: center; gap: 12px; }
+  .pager__name { width: auto; flex: 0 1 15em; min-width: 0; } /* a fixed width here pushed narrow phones sideways */
+  .nexttab { top: 68%; width: 54px; height: 112px; padding-left: 13px; } /* beside the slab, below the name and code */
   .nexttab svg { width: 28px; height: 36px; }
   .nexttab:hover { width: 58px; }
 
@@ -383,6 +398,16 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
   .form .btn { justify-self: stretch; }
   .foot { grid-template-columns: 1fr 1fr; }
   .foot__brand { grid-column: 1 / -1; }
+}
+
+/* Short phones: a smaller slab so the line under it stays clear, and no spinning badge */
+@media (max-width: 900px) and (max-height: 640px) {
+  .hero__slot { top: 56%; width: min(21svh, 46vw); height: min(42svh, 92vw); }
+  .badge { display: none; }
+}
+/* Narrow phones: the footer in one column, so the e-mail address is never cut */
+@media (max-width: 420px) {
+  .foot { grid-template-columns: 1fr; }
 }
 
 /* Weak phones: drop the endlessly spinning extras. */

@@ -36,8 +36,8 @@ $('#diffGrid').innerHTML = DIFF.map(([k, d]) => `
   <li><svg viewBox="0 0 100 90" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>
   <h3 data-i18n="diff.${k}"></h3><p data-i18n="diff.${k}.d"></p></li>`).join('');
 
-{ // Wall of slabs: four offset rows.
-  const rows = [0, 1, 2, 3].map((r) => {
+{ // Wall of slabs: six offset rows, enough to fill the tall band even at its tilted corners.
+  const rows = [0, 1, 2, 3, 4, 5].map((r) => {
     const picks = Array.from({ length: 9 }, (_, i) => slabs[(r * 9 + i * 4 + r) % slabs.length]);
     return `<div class="wall__row">${picks.map((s) => `<img src="/slabs/${s.id}-480.webp" alt="" loading="lazy" decoding="async" width="480" height="240" />`).join('')}</div>`;
   });
@@ -222,83 +222,13 @@ document.querySelectorAll('[data-tone]:not(body)').forEach((el) => {
     onToggle: (self) => { if (self.isActive) document.body.dataset.tone = el.dataset.tone; },
   });
 });
-{ // header band, slab button, and the page locks
+{ // header band and slab button. Scrolling is free everywhere: nothing locks the page to a section.
   const slabsSec = $('#slabs'), root = document.documentElement;
-  const touch = matchMedia('(pointer: coarse)').matches;
-  const pages = [...document.querySelectorAll('[data-snap]')];
-  let prevY = window.scrollY, gliding = false, holdUntil = 0, idle = 0, lastDir = 0;
-  let swipe = false; // touch: a finger swipe that began in the hero is under way
-
-  // Page locks (desktop): every section fills one screen, and the scroll always comes to rest with a
-  // section squarely in the window, never half of one and half of the next. One turn of the wheel
-  // moves one section down. A section taller than the window scrolls freely between its top and its
-  // foot. Scrolling back up is never locked: it moves freely.
-  const paged = () => lenis && !touch && window.innerWidth > 900 && !document.body.classList.contains('menu-open');
-  const stops = () => {
-    const vh = window.innerHeight, max = Math.max(0, root.scrollHeight - vh);
-    const lift = parseFloat(getComputedStyle(root).getPropertyValue('--hdr-h')) + 14; // "hdr" pages start just under the header
-    const tops = pages.map((el) => Math.round(el.getBoundingClientRect().top + window.scrollY - (el.dataset.snap === 'hdr' ? lift : 0))).filter((y) => y < max - 8);
-    tops.push(max);
-    const list = [];
-    tops.forEach((y, i) => {
-      list.push({ y });
-      if (tops[i + 1] - y > vh + 60) list.push({ y: tops[i + 1] - vh, foot: true });
-    });
-    return list;
-  };
-  const glide = (y) => {
-    gliding = true;
-    lenis.scrollTo(y, {
-      duration: 0.95, lock: true,
-      onComplete: () => {
-        holdUntil = performance.now() + 420;
-        lenis.stop();                                   // swallow what is left of a long scroll
-        setTimeout(() => { if (!document.body.classList.contains('menu-open')) lenis.start(); gliding = false; }, 420);
-      },
-    });
-  };
-  // Where a step down should land, or null when the page should scroll by itself.
-  const target = (y) => {
-    const next = stops().find((s) => s.y > y + 4);
-    return !next || next.foot ? null : next.y;          // heading for a foot: we are inside a tall section
-  };
-  const settle = () => { // after a keyboard scroll, a drag on the scrollbar or a free scroll: finish on a section
-    if (!paged() || gliding || lastDir < 0) return;   // coming back up: leave the page wherever it stops
-    const y = window.scrollY, list = stops();
-    if (list.some((s) => Math.abs(s.y - y) <= 4)) return;
-    const k = list.findIndex((s) => s.y > y);
-    if (k > 0 && list[k].foot) return;                  // resting inside a tall section is fine
-    const near = list.reduce((a, b) => (Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a));
-    glide(near.y);
-  };
-  if (lenis && !touch) {
-    window.addEventListener('wheel', (e) => {
-      if (!paged() || gliding || e.ctrlKey || performance.now() < holdUntil) return;
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.deltaY <= 0 || e.target.closest?.('textarea, select')) return;
-      const to = target(window.scrollY);
-      if (to !== null) glide(to);
-    }, { passive: true });
-  }
-
   const mark = () => {
     const y = window.scrollY, top = slabsSec.offsetTop;
     root.classList.toggle('scrolled', y > 40);
     root.classList.toggle('past-slabs', y > top + slabsSec.offsetHeight - window.innerHeight * 0.5);
-    if (swipe && prevY < top && y >= top) { // phones: a swipe that starts in the hero stops dead at the slab section
-      swipe = false;
-      root.style.overflow = 'hidden';                   // cuts the swipe's momentum
-      window.scrollTo(0, top);
-      setTimeout(() => { root.style.overflow = ''; }, 90);
-    }
-    if (y !== prevY) lastDir = Math.sign(y - prevY);
-    prevY = y;
-    clearTimeout(idle);
-    idle = setTimeout(settle, 220);
   };
-  if (touch) {
-    window.addEventListener('touchstart', () => { swipe = window.scrollY < slabsSec.offsetTop - 2; }, { passive: true });
-    document.addEventListener('click', (e) => { if (e.target.closest('a[href*="#"]')) swipe = false; }); // menu links go straight to their section
-  }
   window.addEventListener('scroll', mark, { passive: true });
   mark();
 }
