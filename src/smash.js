@@ -41,7 +41,7 @@ $('#arsenal').innerHTML = Object.entries(WEAPONS).map(([k, d]) =>
 mountChrome({ page: 'smash' });
 initI18n();
 
-// Seeded random so cracks and the slab order are the same every visit (progress resumes cleanly).
+// Seeded random so the slab order is the same every visit (progress resumes cleanly).
 function rng(seed) {
   let a = seed >>> 0;
   return () => {
@@ -136,72 +136,14 @@ function nextTaunt() {
 }
 const MILESTONES = { 250: 'ms.25', 500: 'ms.50', 750: 'ms.75', 900: 'ms.90', 990: 'ms.99' };
 
-// ---------- Two layers ride on the slab face: cracks (permanent) and marks (wiped each level) ----------
+// ---------- One layer rides on the slab face: the marks, which wipe off. The stone itself never cracks. ----------
 const CW = 1024, CH = 512;
 const makeLayer = () => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return [c, c.getContext('2d')]; };
-const [crackCanvas, cctx] = makeLayer();
 const [markCanvas, mctx] = makeLayer();
-let onCracksChanged = () => {}, onMarksChanged = () => {};
-let onDark = false;   // current slab is black: draw light marks and cracks
+let onMarksChanged = () => {};
+let onDark = false;   // current slab is black: draw light marks
 let down = -1;        // which way "down the slab" runs on the canvas x axis (-1 in 3D, +1 in the flat view)
 
-// Cracks: one fixed network. The slab stays whole for the first 80% of the hits, then gives way.
-const CRACK_START = 0.8;
-const CRACKS = (() => {
-  const r = rng(20261211);
-  const segs = [];
-  const SITES = 8;
-  for (let s = 0; s < SITES; s++) {
-    const cx = (0.12 + r() * 0.76) * CW, cy = (0.14 + r() * 0.72) * CH;
-    const birth = s === 0 ? 0.002 : (s / SITES) * 0.82 * (0.85 + r() * 0.3);
-    const arms = 5 + Math.floor(r() * 4);
-    for (let a = 0; a < arms; a++) {
-      let ang = (a / arms) * Math.PI * 2 + (r() - 0.5) * 0.8;
-      let x = cx, y = cy;
-      const steps = 7 + Math.floor(r() * 9);
-      const span = (1 - birth) * (0.55 + r() * 0.45);
-      for (let k = 0; k < steps; k++) {
-        const len = 16 + r() * 30;
-        ang += (r() - 0.5) * 0.75;
-        const nx = x + Math.cos(ang) * len, ny = y + Math.sin(ang) * len;
-        const order = birth + (k / steps) * span;
-        const w = Math.max(0.7, 3.2 * (1 - k / steps));
-        segs.push({ x1: x, y1: y, x2: nx, y2: ny, w, order });
-        if (r() < 0.24) { // side branch
-          let bx = nx, by = ny, bang = ang + (r() < 0.5 ? -1 : 1) * (0.6 + r() * 0.6);
-          const bs = 2 + Math.floor(r() * 4);
-          for (let j = 0; j < bs; j++) {
-            const bl = 10 + r() * 22;
-            bang += (r() - 0.5) * 0.6;
-            const ex = bx + Math.cos(bang) * bl, ey = by + Math.sin(bang) * bl;
-            segs.push({ x1: bx, y1: by, x2: ex, y2: ey, w: Math.max(0.6, w * 0.6 * (1 - j / bs)), order: order + 0.01 + (j / bs) * 0.04 });
-            bx = ex; by = ey;
-          }
-        }
-        x = nx; y = ny;
-        if (x < -20 || x > CW + 20 || y < -20 || y > CH + 20) break;
-      }
-    }
-  }
-  return segs.sort((a, b) => a.order - b.order);
-})();
-let drawn = 0;
-function drawCracks({ reset = false, all = false } = {}) {
-  if (reset) { cctx.clearRect(0, 0, CW, CH); drawn = 0; }
-  const prog = all ? 2 : (S.hits / GOAL - CRACK_START) / (1 - CRACK_START);
-  if (drawn >= CRACKS.length || CRACKS[drawn].order > prog) { if (reset) onCracksChanged(); return; }
-  cctx.lineCap = 'round';
-  while (drawn < CRACKS.length && CRACKS[drawn].order <= prog) {
-    const c = CRACKS[drawn++];
-    cctx.strokeStyle = onDark ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.75)'; // lit lip of the crack
-    cctx.lineWidth = c.w + 1.4;
-    cctx.beginPath(); cctx.moveTo(c.x1 + 1, c.y1 + 1); cctx.lineTo(c.x2 + 1, c.y2 + 1); cctx.stroke();
-    cctx.strokeStyle = onDark ? 'rgba(238,232,226,0.92)' : 'rgba(26,16,16,0.9)';
-    cctx.lineWidth = c.w;
-    cctx.beginPath(); cctx.moveTo(c.x1, c.y1); cctx.lineTo(c.x2, c.y2); cctx.stroke();
-  }
-  onCracksChanged();
-}
 
 // Surface marks, one style per weapon. They look bad, and they all wipe off.
 const at = (uv) => [uv.u * CW, (1 - uv.v) * CH];
@@ -380,8 +322,7 @@ function makeView3D() {
     slab.body.add(m);
     return tex;
   };
-  const crackTex = sheet(crackCanvas, 0.002), markTex = sheet(markCanvas, 0.0035);
-  onCracksChanged = () => { crackTex.needsUpdate = true; };
+  const markTex = sheet(markCanvas, 0.0035);
   onMarksChanged = () => { markTex.needsUpdate = true; };
 
   // A band of light that sweeps across after the wipe: "still shiny".
@@ -421,7 +362,7 @@ function makeView3D() {
   const pose = { spin: 0, scale: 1, cx: 0, cy: 0 };
   const geom = { cx: 0, cy: 0, long: 0 };
   const size = { knife: 1, gun: 1, ketchup: 1, sword: 1, flame: 1, glove: 1, rocket: 1 };
-  let shards = null, weapon = 'knife', armed = false;
+  let weapon = 'knife', armed = false, turning = false; // turning: on show behind the note at the end
 
   function layout() {
     stage.resize();
@@ -460,6 +401,7 @@ function makeView3D() {
       kick[v] += (-k * kick[p] - c * kick[v]) * dt;
       kick[p] += kick[v] * dt;
     }
+    if (turning) pose.spin += dt * 0.55;
     slab.group.position.set(pose.cx, pose.cy + Math.sin(time * 0.9) * 0.02 * pose.scale, kick.z * pose.scale);
     slab.group.scale.setScalar(pose.scale);
     slab.group.rotation.set(Math.sin(time * 0.45) * 0.04 + kick.rx, -0.3 + Math.sin(time * 0.5) * 0.09 + pose.spin + kick.ry, 0.045);
@@ -528,20 +470,6 @@ function makeView3D() {
       chip.mesh.position.addScaledVector(chip.v, dt);
       chip.mesh.rotation.z += 16 * dt; chip.mesh.rotation.x += 9 * dt;
       if (chip.age > 1.2) { stage.scene.remove(chip.mesh); chip = null; }
-    }
-    if (shards) {
-      shards.age += dt;
-      for (const sh of shards.list) {
-        sh.v.y -= 7.5 * pose.scale * dt;
-        sh.mesh.position.addScaledVector(sh.v, dt);
-        sh.mesh.rotateOnAxis(sh.axis, sh.w * dt);
-      }
-      shards.mat.opacity = Math.max(0, 1 - Math.max(0, shards.age - 1.3) / 1.2);
-      if (shards.age > 2.6) {
-        shards.list.forEach((sh) => { stage.scene.remove(sh.mesh); sh.mesh.geometry.dispose(); });
-        shards.mat.dispose();
-        shards = null;
-      }
     }
     stepFx(dt);
     stage.render();
@@ -663,65 +591,27 @@ function makeView3D() {
         if (!tex || want !== s.id) return;
         slab.setTexture(tex, s.base);
         onDark = s.dark;
-        drawCracks({ reset: true });
       };
       if (!animate) return apply();
       gsap.to(pose, { spin: `+=${Math.PI * 2}`, duration: 0.9, ease: 'power3.inOut' });
       gsap.delayedCall(0.43, apply);
     },
-    shatter() {
-      slab.group.updateMatrixWorld(true);
-      const M = slab.body.matrixWorld.clone();
-      const centre = new THREE.Vector3().setFromMatrixPosition(M);
-      const mat = new THREE.MeshStandardMaterial({ map: slab.face.map, emissiveMap: slab.face.map, emissive: 0xffffff, emissiveIntensity: 0.6, color: 0x555555, roughness: 0.25, transparent: true });
-      const r = rng(5);
-      const cols = lite ? 7 : 10, rows = lite ? 4 : 6, pts = {};
-      const pt = (i, j) => {
-        const edge = i === 0 || j === 0 || i === cols || j === rows;
-        const jit = edge ? [0, 0] : (pts[`${i},${j}`] ??= [(r() - 0.5) * 0.7, (r() - 0.5) * 0.7]);
-        return [((i + jit[0]) / cols) * SLAB.w - SLAB.w / 2, ((j + jit[1]) / rows) * SLAB.h - SLAB.h / 2];
-      };
-      const list = [];
-      for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
-        const a = pt(i, j), b = pt(i + 1, j), c = pt(i + 1, j + 1), d = pt(i, j + 1);
-        for (const tri of (r() < 0.5 ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]])) {
-          const mesh = new THREE.Mesh(shardGeometry(tri), mat);
-          mesh.position.set((tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][1] + tri[1][1] + tri[2][1]) / 3, 0);
-          mesh.applyMatrix4(M);
-          stage.scene.add(mesh);
-          const v = mesh.position.clone().sub(centre).normalize().multiplyScalar((1.6 + r() * 3.4) * pose.scale);
-          v.z += (0.8 + r() * 3) * pose.scale; v.y += (0.6 + r() * 1.6) * pose.scale;
-          list.push({ mesh, v, axis: new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), w: (r() - 0.5) * 14 });
-        }
-      }
-      shards = { list, mat, age: 0 };
-      this.hide();
+    /** the finish: the slab turns to show itself off, without a mark on it, then keeps turning slowly behind the note */
+    celebrate() {
+      armed = false;
+      gsap.to(pose, { spin: `+=${Math.PI * 4}`, duration: 1.9, ease: 'power3.inOut', onComplete: () => { turning = true; } });
+      gsap.delayedCall(1.0, () => this.shine());
     },
-    hide() { slab.group.visible = false; armed = false; },
+    /** on show behind the note (true), or back in play (false) */
+    rest(on) { turning = on; if (on) armed = false; },
   };
 }
 
-// A thin triangular prism cut from the slab, textured from its place on the face.
-function shardGeometry(tri) {
-  const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
-  let [a, b, c] = tri;
-  if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0) [b, c] = [c, b]; // keep it counter-clockwise
-  const h = SLAB.t / 2, pos = [], uv = [];
-  const put = (p, z) => { pos.push(p[0] - cx, p[1] - cy, z); uv.push((p[0] + SLAB.w / 2) / SLAB.w, (p[1] + SLAB.h / 2) / SLAB.h); };
-  put(a, h); put(b, h); put(c, h);       // front
-  put(a, -h); put(c, -h); put(b, -h);    // back
-  for (const [p, q] of [[a, b], [b, c], [c, a]]) { put(p, h); put(p, -h); put(q, -h); put(p, h); put(q, -h); put(q, h); } // sides
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.computeVertexNormals();
-  return g;
-}
 
 function makeViewFlat() {
   const flat = $('#flat');
   flat.hidden = false;
-  flat.append(markCanvas, crackCanvas);
+  flat.append(markCanvas);
   down = 1; // the flat image is turned the other way round
   sizeFx();
   window.addEventListener('resize', sizeFx);
@@ -740,9 +630,9 @@ function makeViewFlat() {
     rect() { const r = flat.getBoundingClientRect(), a = $('#main').getBoundingClientRect(); return { cx: r.left - a.left + r.width / 2, cy: r.top - a.top + r.height / 2, long: r.height }; },
     centre() { const r = flat.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
     shine() { gsap.fromTo(flat, { filter: 'brightness(1.5)' }, { filter: 'brightness(1)', duration: 0.6 }); },
-    async setSlab(s) { $('#flatImg').src = `/slabs/${s.id}-1024.webp`; onDark = s.dark; drawCracks({ reset: true }); },
-    shatter() { gsap.to(flat, { scale: 1.5, opacity: 0, rotate: 20, duration: 0.6, ease: 'power2.in' }); },
-    hide() { flat.hidden = true; },
+    async setSlab(s) { $('#flatImg').src = `/slabs/${s.id}-1024.webp`; onDark = s.dark; },
+    celebrate() { gsap.fromTo(flat, { rotateY: 0 }, { rotateY: 360, duration: 1.6, ease: 'power3.inOut' }); },
+    rest() {},
   };
 }
 
@@ -970,7 +860,6 @@ function strike(x, y, held = false) {
   mark(w, uv);
   buzz(w === 'bolt' || w === 'rocket' || w === 'sword' ? 30 : 10);
   gsap.fromTo('#plus', { scale: 0.5, opacity: 1 }, { scale: 1.12, opacity: 0, duration: 0.5, ease: 'power2.out', overwrite: true });
-  drawCracks();
 
   let announced = false; // true only when a run-out line was actually shown
   if (w === 'flame') { // the torch spends burning time, not shots (a single tap costs one tick)
@@ -1098,16 +987,14 @@ async function finish() {
     for (let i = 0; i < 6 && (S.pending || S.inflight); i++) { await sync(); await new Promise((r) => setTimeout(r, 350)); }
     const { coupon } = await api('/claim', { method: 'POST', token: S.token });
     stopWipe();
-    drawCracks({ all: true });
-    flashScreen(0.9);
-    view.shatter();
-    sfx.shatter();
-    shake(22);
-    const [cx, cy] = view.centre();
-    for (let i = 0; i < 7; i++) puff(cx + (R() - 0.5) * 220, cy + (R() - 0.5) * 380, 1.6);
-    buzz([40, 30, 120]);
+    stopBurn();
+    clearMarks();      // as new as ever
+    document.documentElement.classList.add('won');
+    view.celebrate();  // the slab turns to show it
+    sfx.chime();
+    buzz([30, 40, 30]);
     say('');
-    setTimeout(() => showCoupon(coupon), 1700);
+    setTimeout(() => showCoupon(coupon), 2100);
   } catch (err) {
     S.done = false;
     if (err.code === 'not_yet') { // the server counted fewer hits than this screen did
@@ -1121,14 +1008,17 @@ async function finish() {
 }
 
 function showCoupon(coupon) {
+  document.documentElement.classList.add('won'); // the game is over: put the sight and the fuel bar away
   $('#couponCode').textContent = coupon.code;
   const date = new Date(coupon.expiresAt).toLocaleDateString(getLang() === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
   $('#couponValid').textContent = t('win.valid', { date });
   $('#couponWa').href = waLink(t('win.waText', { code: coupon.code }));
   $('#win').hidden = false;
   gsap.from('#win .card', { y: 60, opacity: 0, scale: 0.94, duration: 0.7, ease: 'back.out(1.6)' });
-  $('#couponCopy').onclick = async () => {
-    try { await navigator.clipboard.writeText(coupon.code); $('#couponCopy').textContent = t('win.copied'); } catch { /* code is selectable by hand */ }
+  $('#couponCopy').textContent = t('win.copy');
+  $('#couponCopy').onclick = $('#couponCode').onclick = async () => { // the button, or a tap on the code itself
+    try { await navigator.clipboard.writeText(coupon.code); $('#couponCopy').textContent = t('win.copied'); }
+    catch { getSelection().selectAllChildren($('#couponCode')); } // no clipboard access: leave the code selected, ready to copy by hand
   };
 }
 
@@ -1145,10 +1035,11 @@ function begin(player, { resumed = false } = {}) {
   if (WANTED && WEAPONS[WANTED] && unlocked(WANTED)) setWeapon(WANTED); // back to the weapon they were using
   if (player.coupon) { // already won: straight to the coupon
     S.done = true; S.playing = false;
-    view.hide();
+    view.rest(true);
     document.documentElement.classList.add('playing');
     return showCoupon(player.coupon);
   }
+  view.rest(false);
   S.playing = true;
   $('#game').focus({ preventScroll: true }); // so a keyboard or TV remote can play straight away
   if (resumed && S.hits > 0) {
@@ -1161,6 +1052,7 @@ function signOut() {
   S.token = null; S.playing = false; S.pending = 0;
   $('#who').hidden = true;
   $('#win').hidden = true;
+  document.documentElement.classList.remove('won');
   $('#gate').hidden = false;
 }
 $('#who').addEventListener('click', async () => { await sync(); signOut(); });

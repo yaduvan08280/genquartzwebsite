@@ -5,7 +5,7 @@ Home page with a scroll-driven 3D slab, the Smash the Slab game, and a sales das
 | Page | Address | What it is |
 | --- | --- | --- |
 | Home | `/` | Hero, slab browser with collections, film and photo gallery, about, quartz difference, zero silica, enquiry form |
-| Game | `/smash` | Knife, thunderbolt, pistol, ketchup and four unlockable weapons (sword, flame gun, power glove, rocket launcher): 1,000 hits to break the slab and win a 7.5% coupon |
+| Game | `/smash` | Knife, thunderbolt, pistol, ketchup and four unlockable weapons (sword, flame gun, power glove, rocket launcher): 1,000 hits earn a 7.5% coupon (the slab never cracks or breaks; at the end it turns, clean, and a note gives the code) |
 | Dashboard | `/admin` | Players, coupons, enquiries. Password protected |
 | Privacy | `/privacy` | Short privacy note linked from the forms |
 

@@ -153,18 +153,6 @@ export function swap() {
   tone(392, 784, 0.16, 0.12, { type: 'triangle', at: 0.16, send: 0.5 });
 }
 
-/** The end: one huge blow, the slab giving way, and debris raining down. */
-export function shatter() {
-  if (!ready()) return;
-  tone(140, 26, 1.1, 1.3, { send: 0.6 });
-  burst(0.12, 1.4, { type: 'highpass', f0: 1800, f1: 600, send: 0.7 });
-  burst(1.5, 0.9, { type: 'bandpass', f0: 3000, f1: 300, q: 0.4, at: 0.02, send: 0.8 });
-  for (let i = 0; i < 26; i++) { // falling pieces
-    const at = 0.15 + Math.random() * 1.6;
-    burst(0.05, 0.25 + Math.random() * 0.3, { type: 'bandpass', f0: 1800 + Math.random() * 4200, q: 4, at, send: 0.5 });
-    if (i % 3 === 0) tone(300 + Math.random() * 500, 120, 0.09, 0.25, { at, send: 0.4 });
-  }
-}
 
 /** Blowtorch: a hard jet of burning gas. */
 export function roar() {

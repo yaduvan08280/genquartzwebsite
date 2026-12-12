@@ -77,6 +77,7 @@ body[data-tone='theme'] { --hdr-fg: var(--fg); --hdr-bg: var(--bg); }
 .reticle .wedge { fill: #000; stroke: none; }
 .arena:is([data-weapon='gun'], [data-weapon='sword'], [data-weapon='flame'], [data-weapon='glove'], [data-weapon='rocket']) .reticle { opacity: 1; }
 .arena[data-weapon='bolt'] #game { cursor: crosshair; }
+html.won .arena .reticle, html.won .arena .gauge { opacity: 0; } /* the game is over */
 
 .hint {
   position: absolute; left: 50%; top: calc(var(--cy) + 17svh); transform: translateX(-50%); z-index: 4; pointer-events: none;
@@ -181,6 +182,8 @@ body[data-page='smash'] .corner { display: none; } /* the HUD owns the corners h
 .coupon { white-space: nowrap; font-family: var(--f-display); font-weight: 800; font-size: clamp(25px, 7.4vw, 42px); line-height: 1; letter-spacing: 0.04em; padding: 20px 12px; text-align: center; border: 2px dashed var(--maroon); border-radius: 16px; user-select: all; -webkit-user-select: all; }
 .coupon__valid { font-family: var(--f-head); font-weight: 500; font-size: 21px; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; text-align: center; }
 .card--win { text-align: center; }
+.card__sign { font-family: var(--f-head); font-weight: 500; font-size: 21px; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.06em; color: var(--maroon); }
+.coupon { cursor: copy; }
 .sheet--win { background: color-mix(in srgb, var(--charcoal) 35%, transparent); }
 
 @media (max-width: 900px) {
