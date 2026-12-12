@@ -70,11 +70,12 @@ body[data-tone='theme'] { --hdr-fg: var(--fg); --hdr-bg: var(--bg); }
 .bubble:empty { display: none; }
 .lang-hi .bubble { line-height: 1.25; }
 
-/* Pistol sight: double ring with four wedges, all black, a faint pale halo so it still shows on black stone */
+/* The sight: double ring with four wedges, all black, a faint pale halo so it still shows on black stone.
+   Shown for the weapons that are held away from the point they hit. */
 .reticle { position: absolute; left: 0; top: 0; z-index: 4; width: 50px; height: 50px; margin: -25px 0 0 -25px; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
 .reticle svg { display: block; width: 100%; height: 100%; fill: none; stroke: #000; filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.75)); }
 .reticle .wedge { fill: #000; stroke: none; }
-.arena[data-weapon='gun'] .reticle { opacity: 1; }
+.arena:is([data-weapon='gun'], [data-weapon='sword'], [data-weapon='flame'], [data-weapon='glove'], [data-weapon='rocket']) .reticle { opacity: 1; }
 .arena[data-weapon='bolt'] #game { cursor: crosshair; }
 
 .hint {

@@ -160,19 +160,25 @@ export function buildTools() {
     const foot = shoulder.clone(); foot.position.y = -0.7;
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.143, 0.143, 0.2, 24, 1, true), label); band.position.set(1.0, -0.44, 0);
     g.add(tank, shoulder, foot, band);
-    // the flame: two see-through cones that grow from the mouth of the burner towards the origin
-    const cone = (r, len, color, opacity) => {
-      const m = new THREE.Mesh(new THREE.ConeGeometry(r, len, 18, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-      m.rotation.z = Math.PI / 2; m.position.x = -len / 2;
-      return m;
-    };
-    const flame = new THREE.Group();
-    flame.add(cone(0.075, 0.36, 0xff8a2a, 0.75), cone(0.045, 0.26, 0x8fd0ff, 0.95));
-    flame.position.x = 0.36;
+    // The laser: an orange beam with a white-hot core, one unit long, starting at the muzzle. The game
+    // stretches it to the aim point (the origin) while firing. Painted solid rather than as added
+    // light, so that the orange still shows against white stone.
+    const lit = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+    const layer = (mesh, order) => { mesh.renderOrder = order; return mesh; }; // drawn from the outside in, so the core ends up on top
+    const ball = (r, color, opacity, order) => layer(new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), lit(color, opacity)), order);
+    const laser = new THREE.Group();
+    laser.add(layer(tube(0.075, 0.075, 1, lit(0xff6a00, 0.3), -0.5), 1), layer(tube(0.038, 0.038, 1, lit(0xff8a1a, 0.94), -0.5), 2), layer(tube(0.014, 0.014, 1, lit(0xfff1c4, 1), -0.5), 3));
+    laser.position.x = 0.36; laser.visible = false;
+    const flare = new THREE.Group();                 // the glow at the muzzle
+    flare.add(ball(0.1, 0xff7a10, 0.5, 4), ball(0.05, 0xfff1c4, 1, 5));
+    flare.position.x = 0.36;
+    const hit = new THREE.Group();                   // the hot spot where the beam meets the stone
+    hit.add(ball(0.14, 0xff6a00, 0.35, 4), ball(0.075, 0xffb347, 0.9, 5), ball(0.036, 0xffffff, 1, 6));
+    hit.visible = false;
     const holder = new THREE.Group();
-    holder.add(g, flame);
+    holder.add(g, laser, flare, hit);
     tools.flame = holder;
-    Object.assign(parts, { flame, flameSize: 1, torchStandIn: g });
+    Object.assign(parts, { laser, laserFlare: flare, laserHit: hit, torchStandIn: g });
   }
 
   { // Power glove: an armoured gauntlet with an emitter in its palm. Origin is just in front of the
@@ -330,13 +336,12 @@ export async function loadSword(tools, parts) {
   } catch (err) { console.warn('Sword model did not load; using the stand-in.', err); }
 }
 
-// The flame gun. Its muzzle goes where the flame starts, half a unit back from the aim point.
+// The flame gun. It is held well back from the aim point, so that its beam is a long one.
 export async function loadFlameGun(tools, parts) {
   try {
-    tools.flame.add(await fitModel('/models/flamegun.usdz', { length: 1.25, turn: [0, Math.PI / 2, 0], axis: 0.5, nose: 0.5 }));
+    parts.flameGun = await fitModel('/models/flamegun.usdz', { length: 1.25, turn: [0, Math.PI / 2, 0], axis: 0.5, nose: 0.95 }); // the game sets how far back it is held
+    tools.flame.add(parts.flameGun);
     parts.torchStandIn.visible = false;
-    parts.flame.position.x = 0.5;
-    parts.flameSize = 0.5 / 0.36; // a longer flame, to reach from the new muzzle
   } catch (err) { console.warn('Flame gun model did not load; using the stand-in.', err); }
 }
 

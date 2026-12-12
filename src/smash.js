@@ -411,6 +411,7 @@ function makeView3D() {
   const burn = { k: 0 }, blast = { k: 0 }, push = { k: 0 }, shot = { k: 0 }, thump = { k: 0 }; // sword, torch, glove (two), rocket (two)
   const away = { knife: { k: 0 }, ketchup: { k: 0 }, sword: { k: 0 }, flame: { k: 0 }, glove: { k: 0 }, rocket: { k: 0 } };
   let handleIdx = 0, chip = null, shotTl = null, flameOn = false;
+  const laser = { len: 0, pulse: 0, was: 0 }; // the flame gun's beam: how far out it has reached, the kick of its first instant
 
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -489,7 +490,22 @@ function makeView3D() {
     }
     tools.flame.position.set(target.x + gone('flame') * 2.4 * S0, target.y - gone('flame') * 1.2 * S0, zh);
     tools.flame.rotation.z = FLAME_AIM + gone('flame') * 1.5;
-    parts.flame.scale.setScalar(parts.flameSize * (0.4 + Math.max(burn.k, flameOn ? 1 : 0) * 0.75) * (0.9 + R() * 0.2)); // a pilot flame that roars while the button is held
+    { // its laser: bursts from the muzzle to the aim point while the button is held, fattest in the first instant
+      const on = Math.max(burn.k, flameOn ? 1 : 0) > 0.05 ? 1 : 0;
+      if (on && !laser.was) laser.pulse = 1;
+      laser.was = on;
+      laser.len += (on - laser.len) * Math.min(1, dt * (on ? 28 : 18));
+      laser.pulse = Math.max(0, laser.pulse - dt * 5);
+      const wide = (0.85 + R() * 0.4) * (1 + laser.pulse * 1.6);
+      const reach = !parts.flameGun ? 0.36 : stage.size.w < 900 ? 0.8 : 1.25; // muzzle to aim point: a long beam, shorter on phones so the gun stays on screen
+      if (parts.flameGun) parts.flameGun.position.x = reach;
+      parts.laser.position.x = parts.laserFlare.position.x = reach;
+      parts.laser.visible = laser.len > 0.02;
+      parts.laser.scale.set(reach * laser.len, wide, wide);
+      parts.laserFlare.scale.setScalar((0.3 + laser.len * (0.9 + R() * 0.5)) * (1 + laser.pulse)); // a small ember at the muzzle between shots
+      parts.laserHit.visible = laser.len > 0.9;
+      parts.laserHit.scale.setScalar(0.8 + R() * 0.6 + laser.pulse);
+    }
     { // power glove: held off to the lower right like the revolver; the blast reaches from the palm to the aim point
       const g = gone('glove');
       tools.glove.position.set(target.x + (0.5 + push.k * 0.06) * S0 + g * 2.4 * S0, target.y - 0.24 * S0 - g * 1.2 * S0, zh);
