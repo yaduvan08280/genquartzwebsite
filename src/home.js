@@ -150,6 +150,7 @@ function setFilter(col) {
 
 $('#slabNext').addEventListener('click', () => show(index + 1, 1));
 $('#slabPrev').addEventListener('click', () => show(index - 1, -1));
+document.querySelectorAll('.frame__step').forEach((b) => b.addEventListener('click', () => show(index + Number(b.dataset.step), Number(b.dataset.step)))); // the arrows beside the slab on phones
 $('#chips').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) setFilter(b.dataset.col); });
 $('#nextTab').addEventListener('click', () => show(index + 1, 1));
 { // swipe the stage on touch screens

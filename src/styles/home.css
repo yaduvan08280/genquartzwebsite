@@ -110,6 +110,8 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
   touch-action: pan-y;
 }
 .frame::after { content: ''; position: absolute; inset: -9px; border: 1px dashed color-mix(in srgb, var(--fg) 55%, transparent); border-radius: clamp(56px, 5.6vw, 92px); pointer-events: none; }
+.framewrap { display: contents; }   /* on phones this becomes a row: arrow, slab, arrow */
+.framewrap .frame__step { display: none; } /* phones only (the selector must outrank .pager__btn, which these buttons share) */
 .no-webgl .frame { padding: 34px 26px; }
 .frame { cursor: zoom-in; }
 .frame__hint { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; pointer-events: none; font-family: var(--f-head); font-weight: 500; font-size: 15px; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.72; }
@@ -395,22 +397,36 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
   .badge i { width: 18px; height: 18px; }
   .hero__sub { bottom: max(11.5svh, 88px); font-size: clamp(15px, 5.3vw, 30px); } /* always one line, even at 320 px */
 
-  .slabs { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 26px; padding: calc(var(--hdr-h) + 22px) var(--pad) 84px; }
+  /* The slab section on phones, top to bottom: collections, the slab with an arrow each side, its
+     name, the short description, the WhatsApp button, then the collection and code, the
+     specifications and the count. The two desktop columns dissolve so each part can be ordered. */
+  .slabs { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; row-gap: 16px; padding: calc(var(--hdr-h) + 22px) var(--pad) 64px; }
+  .slabs__left, .slabs__right { display: contents; text-align: center; } /* they make no box here, but their text alignment is still inherited */
+  .chips { order: 0; }
+  .slabs__eyebrow { order: 1; }
+  .framewrap { order: 2; display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 18px); width: 100%; }
+  .framewrap .frame__step { display: grid; flex: none; width: 46px; height: 46px; }
+  .slabs__name { order: 3; margin-top: 8px; }
+  .slabs__tag { order: 4; }
+  .slabs__desc { order: 5; max-width: 30em; }
+  .slabs__cta { order: 6; }
+  .slabs__meta { order: 7; }
+  .spec { order: 8; max-width: 480px; }
+  .pager { order: 9; }
+  .pager__row { display: none; }       /* the arrows beside the slab do this job here */
+  .scrolled .nexttab { transform: translate(110%, -50%); } /* the hero's side button gives way to them too */
   .chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; width: calc(100% + var(--pad) * 2); margin-inline: calc(var(--pad) * -1); padding: 2px var(--pad) 6px; scrollbar-width: none; }
   .chip-btn { font-size: 18px; padding: 8px 13px 4px; }
-  .slabs__left { justify-self: center; text-align: center; max-width: 100%; }
-  .slabs__eyebrow { margin-bottom: 14px; }
+  .slabs__eyebrow { margin-bottom: 0; }
   .slabs__name { font-size: clamp(30px, 10.4vw, 58px); }
-  .slabs__meta { margin-top: 12px; }
+  .slabs__meta { margin-top: 6px; }
   .slabs__sizes { display: none; }
   .slabs { grid-template-rows: none; }
-  .frame { width: min(58vw, 270px); }
-  .slabs__right { max-width: 480px; width: 100%; text-align: center; display: grid; justify-items: center; }
-  .slabs__desc { min-height: 0; }
-  .spec { width: 100%; text-align: left; }
-  .pager, .pager__row { width: 100%; }
-  .pager__row { justify-content: center; gap: 12px; }
-  .pager__name { width: auto; flex: 0 1 15em; min-width: 0; } /* a fixed width here pushed narrow phones sideways */
+  .frame { width: min(52vw, 270px); }
+  .slabs__desc { min-height: 0; margin-top: 0; }
+  .slabs__cta { margin-top: 4px; }
+  .spec { width: 100%; margin-top: 6px; text-align: left; }
+  .pager { width: 100%; }
   .nexttab { top: 68%; width: 54px; height: 112px; padding-left: 13px; } /* beside the slab, below the name and code */
   .nexttab svg { width: 28px; height: 36px; }
   .nexttab:hover { width: 58px; }
