@@ -201,16 +201,16 @@ export function pick() {
   tone(240, 180, 0.05, 0.22);
 }
 
-/** Sword: the blade singing through the air, then its edge skating across stone. */
-export function slash() {
+/** Sword: the blade tearing through the air, then a heavy cleaving blow that rings on. */
+export function cleave() {
   if (!ready()) return;
-  const p = 0.9 + Math.random() * 0.25;
-  burst(0.06, 0.5, { type: 'highpass', f0: 3000, f1: 7000, send: 0.3, attack: 0.01 });
-  [0, 0.018, 0.036].forEach((at, i) => {
-    burst(0.012, 0.55, { type: 'highpass', f0: 5400, at, send: 0.3 });
-    tone((3300 + i * 620) * p, (3250 + i * 620) * p, 0.2, 0.13, { at, send: 0.5 });
-  });
-  burst(0.09, 0.3, { type: 'bandpass', f0: 7000, f1: 3600, q: 2.5, at: 0.03, send: 0.3 });
+  const p = 0.92 + Math.random() * 0.16;
+  burst(0.13, 0.75, { type: 'bandpass', f0: 5200, f1: 700, q: 1.1, send: 0.35, attack: 0.012 });      // the swing
+  burst(0.03, 1.5, { type: 'highpass', f0: 2200, at: 0.1, send: 0.6 });                                // the edge biting
+  tone(150, 42, 0.34, 1.35, { at: 0.1, send: 0.55 });                                                  // the weight behind it
+  burst(0.09, 1.0, { type: 'lowpass', f0: 1100, f1: 220, at: 0.1, send: 0.6 });
+  [523, 832, 1318, 2112, 3170].forEach((f, i) => tone(f * p, f * p * 0.994, 0.95 - i * 0.13, 0.22 - i * 0.035, { at: 0.105, send: 0.85 })); // the steel ringing
+  burst(0.5, 0.2, { type: 'bandpass', f0: 6200, f1: 3000, q: 3, at: 0.12, send: 0.9, attack: 0.02 });  // its shimmer dying away
 }
 /** Power glove: a rising whine, then the blast leaving the palm. */
 export function blast() {
