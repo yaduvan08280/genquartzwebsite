@@ -52,7 +52,7 @@
           <ul id="slabSizes"></ul>
         </div>
       </div>
-      <div class="frame" id="frame" data-lit><img class="fallback" alt="" /></div>
+      <div class="frame" id="frame" data-lit tabindex="0" role="button" data-i18n-aria="slabs.zoomLabel"><img class="fallback" alt="" /><span class="frame__hint frame__hint--mouse" data-i18n="slabs.zoom"></span><span class="frame__hint frame__hint--touch" data-i18n="slabs.zoomTap"></span></div>
       <div class="slabs__right">
         <h3 class="slabs__tag" id="slabTag"></h3>
         <p class="slabs__desc" id="slabDesc"></p>
@@ -184,5 +184,14 @@
       </div>
     </div>
   </main>
+
+  <!-- Full-size slab viewer: opened by double-clicking (or double-tapping) the slab in its frame -->
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" data-i18n-aria="slabs.zoomLabel">
+    <div class="viewer__stage">
+      <div class="viewer__slab" id="viewerSlab"><img id="viewerImg" alt="" draggable="false" /><i class="viewer__lens" id="viewerLens"></i></div>
+    </div>
+    <p class="viewer__name" id="viewerName"></p>
+    <button class="viewer__close" id="viewerClose" type="button" data-i18n-aria="viewer.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button>
+  </div>
 </body>
 </html>

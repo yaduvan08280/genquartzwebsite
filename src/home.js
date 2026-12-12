@@ -215,6 +215,62 @@ if (!lite) {
   document.addEventListener('menutoggle', (e) => (e.detail ? lenis.stop() : lenis.start()));
 }
 
+// ---------- Full-size slab viewer: double-click the slab in its frame ----------
+{
+  const viewer = $('#viewer'), slabEl = $('#viewerSlab'), img = $('#viewerImg'), lens = $('#viewerLens'), frame = $('#frame');
+  const ZOOM = 2.2; // how much the magnifying glass enlarges
+  let opener = null;
+
+  const open = () => {
+    if (!viewer.hidden) return;
+    const s = current(), src = `/slabs/${s.id}-${lite ? 1024 : 2048}.webp`;
+    img.src = src; img.alt = s.name;
+    lens.style.backgroundImage = `url(${src})`;
+    $('#viewerName').textContent = [s.name, s.code].filter(Boolean).join(' · ');
+    opener = document.activeElement;
+    viewer.hidden = false;
+    requestAnimationFrame(() => viewer.classList.add('is-open'));
+    lenis?.stop();
+    $('#viewerClose').focus({ preventScroll: true });
+  };
+  const close = () => {
+    if (viewer.hidden) return;
+    viewer.classList.remove('is-open');
+    slabEl.classList.remove('is-looking');
+    setTimeout(() => { viewer.hidden = true; }, 260);
+    if (!document.body.classList.contains('menu-open')) lenis?.start();
+    opener?.focus?.({ preventScroll: true });
+  };
+
+  frame.addEventListener('dblclick', open);
+  frame.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  let lastTap = 0; // phones: two quick taps
+  frame.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch') return;
+    const now = performance.now();
+    if (now - lastTap < 350) { lastTap = 0; open(); } else lastTap = now;
+  });
+  $('#viewerClose').addEventListener('click', close);
+  viewer.addEventListener('click', (e) => { if (e.target === viewer || e.target.classList.contains('viewer__stage')) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+  // The magnifying glass. The slab may be turned upright (phones), so the pointer is first worked
+  // out in the slab's own space: x along its length, y across it.
+  const look = (e) => {
+    const r = slabEl.getBoundingClientRect(), W = slabEl.offsetWidth, H = slabEl.offsetHeight, upright = r.height > r.width;
+    const py = e.clientY - (e.pointerType === 'touch' ? 70 : 0); // keep the glass above a finger
+    const fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), fy = Math.min(1, Math.max(0, (py - r.top) / r.height));
+    const x = (upright ? fy : fx) * W, y = (upright ? 1 - fx : fy) * H, size = lens.offsetWidth;
+    lens.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    lens.style.backgroundSize = `${W * ZOOM}px ${H * ZOOM}px`;
+    lens.style.backgroundPosition = `${(size / 2 - x * ZOOM).toFixed(1)}px ${(size / 2 - y * ZOOM).toFixed(1)}px`;
+    slabEl.classList.add('is-looking');
+  };
+  slabEl.addEventListener('pointermove', look);
+  slabEl.addEventListener('pointerdown', look);
+  slabEl.addEventListener('pointerleave', () => slabEl.classList.remove('is-looking'));
+}
+
 // Header + corner marks take their colours from whichever section is under the header.
 document.querySelectorAll('[data-tone]:not(body)').forEach((el) => {
   ScrollTrigger.create({
