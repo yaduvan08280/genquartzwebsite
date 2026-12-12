@@ -54,6 +54,13 @@ The dashboard password is the `ADMIN_PASSWORD` line in the `.env` file. Change i
   shots before a reload are `RULES` in the same file.
 - **Hero headline:** "Quartz for" stays fixed and the rest rotates every five seconds. The list is
   `hero.rot` in `src/lib/strings.js` (one list for English, one for Hindi).
+- **Enlarged slab view and its detail:** double-clicking a slab opens it full size with a magnifying
+  glass. How sharp it looks depends on the picture behind it. The catalogue pictures are small (each
+  slab is about 790 px wide in the catalogue pages), so they turn soft under the glass. To give a
+  slab real detail, put a large picture of it (4000 px wide or more) in `source/detail/`, named
+  after the slab (for example `calacatta-dorado.jpg`; the names are the ids in
+  `src/data/slabs.json`), then run `node scripts/build-detail.mjs` and `npm run build`. Two slabs
+  have one so far, taken from levantoquartz.com: Calacatta Tuscany and Thassos White.
 - **Supplied 3D models:** the originals are in `source/models/` (revolver, sword, flame gun, rocket
   launcher). `node scripts/build-models.mjs` rebuilds the lighter web copies in `public/models/`.
   How each one is turned and sized is at the foot of `src/lib/tools3d.js`. Delete a file from

@@ -2,6 +2,7 @@
 // Run: npm run assets
 import sharp from 'sharp';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 
 const SRC = 'source/catalog';
 const OUT = 'public/slabs';
@@ -87,7 +88,8 @@ for (const [page, collection, name, code] of TABLE) {
 }
 console.table(slabs.map((s) => ({ name: s.name, code: s.code, base: s.base, vein: s.vein, theme: s.theme, ...s._dbg })));
 await mkdir('src/data', { recursive: true });
-await writeFile('src/data/slabs.json', JSON.stringify(slabs.map(({ _dbg, ...s }) => s), null, 1));
+// "detail" marks slabs that have a large scan for the enlarged view (see scripts/build-detail.mjs)
+await writeFile('src/data/slabs.json', JSON.stringify(slabs.map(({ _dbg, ...s }) => (existsSync(`${OUT}/${s.id}-detail.webp`) ? { ...s, detail: true } : s)), null, 1));
 
 // Contact sheet for eyeballing the crops (optional second arg).
 if (process.argv[2]) {

@@ -218,14 +218,21 @@ if (!lite) {
 // ---------- Full-size slab viewer: double-click the slab in its frame ----------
 {
   const viewer = $('#viewer'), slabEl = $('#viewerSlab'), img = $('#viewerImg'), lens = $('#viewerLens'), frame = $('#frame');
-  const ZOOM = 2.2; // how much the magnifying glass enlarges
-  let opener = null;
+  let zoom = 2.2;   // how much the magnifying glass enlarges; more when the slab has a full-detail scan
+  let opener = null, wanted = '';
 
   const open = () => {
     if (!viewer.hidden) return;
     const s = current(), src = `/slabs/${s.id}-${lite ? 1024 : 2048}.webp`;
-    img.src = src; img.alt = s.name;
-    lens.style.backgroundImage = `url(${src})`;
+    const use = (url, z) => { img.src = url; lens.style.backgroundImage = `url(${url})`; zoom = z; };
+    img.alt = s.name;
+    use(src, 2.2);
+    wanted = s.id;
+    if (s.detail && !lite) { // fetch the large scan behind the scenes and swap it in when it has arrived
+      const big = new Image();
+      big.onload = () => { if (wanted === s.id && !viewer.hidden) use(big.src, 4.5); };
+      big.src = `/slabs/${s.id}-detail.webp`;
+    }
     $('#viewerName').textContent = [s.name, s.code].filter(Boolean).join(' · ');
     opener = document.activeElement;
     viewer.hidden = false;
@@ -262,8 +269,8 @@ if (!lite) {
     const fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), fy = Math.min(1, Math.max(0, (py - r.top) / r.height));
     const x = (upright ? fy : fx) * W, y = (upright ? 1 - fx : fy) * H, size = lens.offsetWidth;
     lens.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-    lens.style.backgroundSize = `${W * ZOOM}px ${H * ZOOM}px`;
-    lens.style.backgroundPosition = `${(size / 2 - x * ZOOM).toFixed(1)}px ${(size / 2 - y * ZOOM).toFixed(1)}px`;
+    lens.style.backgroundSize = `${W * zoom}px ${H * zoom}px`;
+    lens.style.backgroundPosition = `${(size / 2 - x * zoom).toFixed(1)}px ${(size / 2 - y * zoom).toFixed(1)}px`;
     slabEl.classList.add('is-looking');
   };
   slabEl.addEventListener('pointermove', look);

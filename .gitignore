@@ -1,8 +1,8 @@
 node_modules
 dist
-data
+/data
 .env
 .vercel
 
 screenshots/
-data-live/
+/data-live/

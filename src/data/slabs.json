@@ -1,0 +1,374 @@
+[
+ {
+  "id": "taj-mahal",
+  "name": "Taj Mahal",
+  "collection": "Signature",
+  "code": "GQ-069",
+  "base": "#cbc5b4",
+  "vein": "#c9c3b3",
+  "dark": false,
+  "theme": "gulab"
+ },
+ {
+  "id": "white-maha",
+  "name": "White Maha",
+  "collection": "Signature",
+  "code": "GQ-070",
+  "base": "#cbcbc9",
+  "vein": "#c5c5c2",
+  "dark": false,
+  "theme": "neel"
+ },
+ {
+  "id": "calacatta-sponda-grey",
+  "name": "Calacatta Sponda Grey",
+  "collection": "Calacatta",
+  "code": "GQ-243",
+  "base": "#e6e6e2",
+  "vein": "#d9dad4",
+  "dark": false,
+  "theme": "mor"
+ },
+ {
+  "id": "calacatta-black-tree",
+  "name": "Calacatta Black Tree",
+  "collection": "Calacatta",
+  "code": "GQ-025",
+  "base": "#cccccc",
+  "vein": "#3b3c3c",
+  "dark": false,
+  "theme": "gulab"
+ },
+ {
+  "id": "calacatta-bella",
+  "name": "Calacatta Bella",
+  "collection": "Calacatta",
+  "code": "GQ-241",
+  "base": "#d8d8d7",
+  "vein": "#868988",
+  "dark": false,
+  "theme": "neel"
+ },
+ {
+  "id": "calacatta-laza-grey",
+  "name": "Calacatta Laza Grey",
+  "collection": "Calacatta",
+  "code": "GQ-266",
+  "base": "#dbdbda",
+  "vein": "#cbccca",
+  "dark": false,
+  "theme": "gulab"
+ },
+ {
+  "id": "calacatta-tuscany",
+  "name": "Calacatta Tuscany",
+  "collection": "Calacatta",
+  "code": "GQ-206",
+  "base": "#dedfda",
+  "vein": "#c7c5bb",
+  "dark": false,
+  "theme": "kesar",
+  "detail": true
+ },
+ {
+  "id": "calacatta-laza-gold",
+  "name": "Calacatta Laza Gold",
+  "collection": "Calacatta",
+  "code": "GQ-265",
+  "base": "#dfdfdc",
+  "vein": "#c0bba8",
+  "dark": false,
+  "theme": "mitti"
+ },
+ {
+  "id": "calacatta-shadow",
+  "name": "Calacatta Shadow",
+  "collection": "Calacatta",
+  "code": "GQ-207",
+  "base": "#dadada",
+  "vein": "#c6c7c8",
+  "dark": false,
+  "theme": "tulsi"
+ },
+ {
+  "id": "calacatta-cielo",
+  "name": "Calacatta Cielo",
+  "collection": "Calacatta",
+  "code": "GQ-264",
+  "base": "#dededc",
+  "vein": "#d4d5d3",
+  "dark": false,
+  "theme": "kesar"
+ },
+ {
+  "id": "calacatta-moon-light",
+  "name": "Calacatta Moon Light",
+  "collection": "Calacatta",
+  "code": "GQ-054",
+  "base": "#d6d7d4",
+  "vein": "#b0b1ad",
+  "dark": false,
+  "theme": "jamun"
+ },
+ {
+  "id": "calacatta-misterio",
+  "name": "Calacatta Misterio",
+  "collection": "Calacatta",
+  "code": "GQ-263",
+  "base": "#e0e0dc",
+  "vein": "#ddd2b7",
+  "dark": false,
+  "theme": "haldi"
+ },
+ {
+  "id": "calacatta-dorado",
+  "name": "Calacatta Dorado",
+  "collection": "Calacatta",
+  "code": "GQ-268",
+  "base": "#bac0c6",
+  "vein": "#999a9c",
+  "dark": false,
+  "theme": "gulab"
+ },
+ {
+  "id": "calacatta-snow",
+  "name": "Calacatta Snow",
+  "collection": "Calacatta",
+  "code": "GQ-258",
+  "base": "#dddedb",
+  "vein": "#c8c9c8",
+  "dark": false,
+  "theme": "mitti"
+ },
+ {
+  "id": "calacatta-sponda-gold",
+  "name": "Calacatta Sponda Gold",
+  "collection": "Calacatta",
+  "code": "GQ-242",
+  "base": "#dadbd7",
+  "vein": "#cdcdc2",
+  "dark": false,
+  "theme": "kesar"
+ },
+ {
+  "id": "calacatta-wow",
+  "name": "Calacatta Wow",
+  "collection": "Calacatta",
+  "code": "GQ-208",
+  "base": "#dfdfdb",
+  "vein": "#cecfcc",
+  "dark": false,
+  "theme": "mor"
+ },
+ {
+  "id": "estados-grey",
+  "name": "Estados Grey",
+  "collection": "Calacatta",
+  "code": "GQ-239",
+  "base": "#dfdeda",
+  "vein": "#deded9",
+  "dark": false,
+  "theme": "haldi"
+ },
+ {
+  "id": "estados-gold",
+  "name": "Estados Gold",
+  "collection": "Calacatta",
+  "code": "GQ-240",
+  "base": "#dadbd7",
+  "vein": "#d2d3cf",
+  "dark": false,
+  "theme": "mitti"
+ },
+ {
+  "id": "calacatta-luca",
+  "name": "Calacatta Luca",
+  "collection": "Calacatta",
+  "code": null,
+  "base": "#deded9",
+  "vein": "#cbcbc7",
+  "dark": false,
+  "theme": "neel"
+ },
+ {
+  "id": "lincoln-gold",
+  "name": "Lincoln Gold",
+  "collection": "Calacatta",
+  "code": "GQ-061",
+  "base": "#e0e0dd",
+  "vein": "#dadad7",
+  "dark": false,
+  "theme": "haldi"
+ },
+ {
+  "id": "venetino-grey",
+  "name": "Venetino Grey",
+  "collection": "Calacatta",
+  "code": "GQ-259",
+  "base": "#dededc",
+  "vein": "#d5d6d2",
+  "dark": false,
+  "theme": "gulab"
+ },
+ {
+  "id": "lincoln-grey",
+  "name": "Lincoln Grey",
+  "collection": "Calacatta",
+  "code": "GQ-060",
+  "base": "#dedfdc",
+  "vein": "#d7d8d4",
+  "dark": false,
+  "theme": "tulsi"
+ },
+ {
+  "id": "bianco-lyra",
+  "name": "Bianco Lyra",
+  "collection": "Marble",
+  "code": "GQ-238",
+  "base": "#d9d9d2",
+  "vein": "#cecfc9",
+  "dark": false,
+  "theme": "kesar"
+ },
+ {
+  "id": "ultra-white",
+  "name": "Ultra White",
+  "collection": "Marble",
+  "code": "GQ-261",
+  "base": "#e3e4e3",
+  "vein": "#dcdede",
+  "dark": false,
+  "theme": "jamun"
+ },
+ {
+  "id": "thassos-white",
+  "name": "Thassos White",
+  "collection": "Marble",
+  "code": "GQ-214",
+  "base": "#dbdbd9",
+  "vein": "#d6d7d4",
+  "dark": false,
+  "theme": "mitti",
+  "detail": true
+ },
+ {
+  "id": "bianco-white",
+  "name": "Bianco White",
+  "collection": "Marble",
+  "code": "GQ-009",
+  "base": "#f4f4f2",
+  "vein": "#f4f5f3",
+  "dark": false,
+  "theme": "mor"
+ },
+ {
+  "id": "thassos-carrara",
+  "name": "Thassos Carrara",
+  "collection": "Marble",
+  "code": "GQ-236",
+  "base": "#dbdbd6",
+  "vein": "#d3d3d0",
+  "dark": false,
+  "theme": "haldi"
+ },
+ {
+  "id": "florence-gold",
+  "name": "Florence Gold",
+  "collection": "Carrara",
+  "code": "GQ-074",
+  "base": "#dddddb",
+  "vein": "#d6d7d2",
+  "dark": false,
+  "theme": "gulab"
+ },
+ {
+  "id": "carrara-gold",
+  "name": "Carrara Gold",
+  "collection": "Carrara",
+  "code": "GQ-062",
+  "base": "#e3e3df",
+  "vein": "#e6e6e5",
+  "dark": false,
+  "theme": "kesar"
+ },
+ {
+  "id": "florence-grey",
+  "name": "Florence Grey",
+  "collection": "Carrara",
+  "code": "GQ-072",
+  "base": "#dededd",
+  "vein": "#d9d9d7",
+  "dark": false,
+  "theme": "neel"
+ },
+ {
+  "id": "carrara-m",
+  "name": "Carrara M",
+  "collection": "Carrara",
+  "code": null,
+  "base": "#dbdbd8",
+  "vein": "#d4d5d2",
+  "dark": false,
+  "theme": "gulab"
+ },
+ {
+  "id": "bianco-carrara",
+  "name": "Bianco Carrara",
+  "collection": "Carrara",
+  "code": "GQ-273",
+  "base": "#dfddd7",
+  "vein": "#d9d7d1",
+  "dark": false,
+  "theme": "tulsi"
+ },
+ {
+  "id": "sparkle-white",
+  "name": "Sparkle White",
+  "collection": "Basic",
+  "code": "GQ-053",
+  "base": "#d3d3cc",
+  "vein": "#d4d4ce",
+  "dark": false,
+  "theme": "kesar"
+ },
+ {
+  "id": "iced-white",
+  "name": "Iced White",
+  "collection": "Basic",
+  "code": "GQ-051",
+  "base": "#d1d1cd",
+  "vein": "#c9cac5",
+  "dark": false,
+  "theme": "jamun"
+ },
+ {
+  "id": "sparkle-grey",
+  "name": "Sparkle Grey",
+  "collection": "Basic",
+  "code": null,
+  "base": "#939394",
+  "vein": "#99999b",
+  "dark": false,
+  "theme": "mitti"
+ },
+ {
+  "id": "shimmer-white",
+  "name": "Shimmer White",
+  "collection": "Basic",
+  "code": "GQ-076",
+  "base": "#d5d6d6",
+  "vein": "#d5d7d9",
+  "dark": false,
+  "theme": "mor"
+ },
+ {
+  "id": "shimmer-black",
+  "name": "Shimmer Black",
+  "collection": "Basic",
+  "code": null,
+  "base": "#141414",
+  "vein": "#29292b",
+  "dark": true,
+  "theme": "kajal"
+ }
+]
