@@ -5,6 +5,8 @@
 //   data-torch="top"             on a section: where the torches come from while that section is on
 //                                screen. One of the names in PLACES below. Neighbouring sections use
 //                                different names, so the light moves as you go down the page.
+//                                "bulbs" is the odd one out: no torches, but two clear filament
+//                                bulbs hanging on their flex at the right (used on the home hero).
 //   data-torch-at="#selector"    optional: what they point at (default: the section itself)
 //   data-torch-y="0.3"           optional, for "sides": how far down the screen they sit (0 to 1)
 //   data-torch-wide              optional: a broader beam
@@ -50,12 +52,35 @@ const TORCH = `
     <rect x="204" y="6" width="14" height="72" rx="4" fill="#262422"/>
     <ellipse cx="219" cy="42" rx="5" ry="30" fill="#fff4d2"/>
   </svg>`;
+// A clear 100 W bulb seen from the side: holder, brass cap, glass, and the filament on its supports.
+const BULB = `
+  <svg viewBox="0 0 120 200" aria-hidden="true">
+    <defs>
+      <radialGradient id="bulbGlass" cx="50%" cy="64%" r="60%">
+        <stop offset="0" stop-color="#ffdf9e" stop-opacity="0.24"/><stop offset="0.55" stop-color="#ffd28a" stop-opacity="0.07"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.1"/>
+      </radialGradient>
+      <linearGradient id="bulbBrass" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#6d5a2c"/><stop offset="0.45" stop-color="#e2c877"/><stop offset="1" stop-color="#57461f"/>
+      </linearGradient>
+    </defs>
+    <rect x="42" y="0" width="36" height="30" rx="4" fill="#151413"/>
+    <rect x="40" y="26" width="40" height="8" rx="2" fill="#262422"/>
+    <rect x="44" y="34" width="32" height="26" rx="3" fill="url(#bulbBrass)"/>
+    <path d="M44 40h32M44 46h32M44 52h32" stroke="#4a3b17" stroke-width="1.6" opacity="0.7"/>
+    <path d="M45 60c0 24-37 36-37 72a52 52 0 0 0 104 0c0-36-37-48-37-72z" fill="url(#bulbGlass)" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.6"/>
+    <path d="M22 118c2-18 12-30 22-38" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="3" stroke-linecap="round"/>
+    <path d="M96 150c-4 10-12 18-22 22" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round"/>
+    <path d="M55 60v34l-13 30M65 60v34l13 30M60 60v40" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.4"/>
+    <path class="bulb__fil" d="M42 124q4.500-11 9 0t9 0 9 0 9 0" fill="none" stroke="#ffe2a6" stroke-width="2.600" stroke-linecap="round"/>
+  </svg>`;
+const bulb = (n) => `<div class="bulb bulb--${n}"><div class="bulb__swing"><i class="bulb__wire"></i>${BULB}<i class="bulb__glow"></i></div></div>`;
 const torch = (id) => `<div class="torch torch--${id}"><div class="torch__slide"><div class="torch__sway"><div class="torch__beam"></div>${TORCH}<div class="torch__glow"></div></div></div></div>`;
 
 export function initNoir() {
   document.body.insertAdjacentHTML('beforeend', `
     <div class="noirfx" aria-hidden="true"><div class="noirfx__shade"></div></div>
     <div class="torches" aria-hidden="true">${torch('a')}${torch('b')}${torch('c')}${torch('d')}</div>
+    <div class="bulbs" aria-hidden="true"><i class="bulbs__wash"></i>${bulb(1)}${bulb(2)}</div>
     <div class="modecut" aria-hidden="true"></div>`);
   const shade = document.querySelector('.noirfx__shade');
   const cut = document.querySelector('.modecut');
