@@ -125,6 +125,8 @@ function toast(text, hold = 1.6) {
     .to(el, { opacity: 0, scale: 0.9, duration: 0.3 }, `+=${hold}`);
 }
 function nextTaunt() {
+  S.taunts = (S.taunts || 0) + 1;
+  if (S.taunts === 2) return t('taunt.second'); // the second taunt of every visit is always this one
   const set = TAUNTS[getLang()] || TAUNTS.en;
   const key = R() < 0.65 ? S.weapon : 'any'; // mostly about the weapon in hand
   const list = set[key] || set.any;

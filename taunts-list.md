@@ -3,6 +3,8 @@
 Every line the slab can say, numbered so you can say which to remove or change (for example "remove E12, E40").
 They live in `src/lib/strings.js` under `TAUNTS`. This list is generated from that file.
 
+**Always shown second, to every player on every visit:** "Re Naagmani leke manega ke... 🐍" (Hindi: "रे नागमणि लेके मानेगा के... 🐍"). It is not part of the random lists below; it is `taunt.second` in `src/lib/strings.js`.
+
 ## English and Hinglish (shown when the site is in English)
 
 ### Any weapon
