@@ -139,6 +139,7 @@ export function buildTools() {
     holder.add(g);
     tools.sword = holder;
     parts.swordStandIn = g;
+    parts.swordHue = { value: 0 }; // how far the supplied model's glow is turned from its own teal (radians)
   }
 
   { // Stand-in for the flame gun: a blowtorch. Origin is the tip of the flame; the burner runs along +X
@@ -300,7 +301,31 @@ async function fitModel(url, { length, turn = [0, 0, 0], axis = 0.5, nose = 0, y
 // so it is laid along X and the rings are left out.
 export async function loadSword(tools, parts) {
   try {
-    tools.sword.add(await fitModel('/models/soulsucker.usdz', { length: 1.5, turn: [0, 0, -Math.PI / 2], axis: 0.47, yaw: 0.12, skip: /vfx/i }));
+    const model = await fitModel('/models/soulsucker.usdz', { length: 1.5, turn: [0, 0, -Math.PI / 2], axis: 0.47, yaw: 0.12, skip: /vfx/i });
+    // The model is self-lit: its picture and its glow are both "emissive". So the colour is changed as
+    // it is drawn: the teal parts (green and blue both stronger than red) are turned round the colour
+    // wheel by parts.swordHue, and the grip and bone, which are not teal, are left alone.
+    model.traverse((n) => {
+      if (!n.isMesh) return;
+      for (const mat of [].concat(n.material)) {
+        mat.onBeforeCompile = (sh) => {
+          sh.uniforms.gqHue = parts.swordHue;
+          sh.fragmentShader = sh.fragmentShader
+            .replace('#include <common>', '#include <common>\nuniform float gqHue;')
+            .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  {
+    vec3 c = totalEmissiveRadiance;
+    float teal = smoothstep(0.12, 0.4, (min(c.g, c.b) - c.r) / max(max(c.g, c.b), 0.001));
+    const vec3 grey = vec3(0.57735);
+    float ca = cos(gqHue);
+    vec3 turned = c * ca + cross(grey, c) * sin(gqHue) + grey * dot(grey, c) * (1.0 - ca);
+    totalEmissiveRadiance = mix(c, max(turned, 0.0), teal);
+  }`);
+        };
+        mat.needsUpdate = true;
+      }
+    });
+    tools.sword.add(model);
     parts.swordStandIn.visible = false;
   } catch (err) { console.warn('Sword model did not load; using the stand-in.', err); }
 }

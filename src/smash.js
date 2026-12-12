@@ -271,6 +271,11 @@ const clearMarks = () => { mctx.clearRect(0, 0, CW, CH); marksDirty = false; onM
 const fx = $('#fx');
 const fctx = fx.getContext('2d');
 const bits = [], bolts = [], slashes = [];
+// The sword's glow: teal as the model was made, then a new colour after every reload. Each is how far
+// round the colour wheel to turn the model's teal (degrees); the effects take the matching colour.
+const BLADES = [0, 110, 190, -120, 40, 155]; // teal, violet, crimson, amber, ice blue, pink
+let blade = 0;
+const bladeHue = () => (163 + BLADES[blade] + 360) % 360;
 let dustColour = '#ffffff';
 let K = 1; // the page's size multiplier on very large screens (see --k in base.css): sparks and shakes grow with it
 const sizeFx = () => { fx.width = fx.clientWidth; fx.height = fx.clientHeight; K = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1; };
@@ -306,17 +311,17 @@ function stepFx(dt) {
     const s = slashes[i];
     s.life -= dt * 3;
     if (s.life <= 0) { slashes.splice(i, 1); continue; }
-    const tip = (th) => [s.cx - s.r * Math.cos(th), s.cy + s.r * Math.sin(th)];
-    fctx.save(); fctx.lineCap = 'round'; fctx.shadowColor = '#3dffc8'; fctx.shadowBlur = lite ? 0 : 24 * K;
-    const N = 22;
+    const hue = bladeHue();
+    fctx.save(); fctx.lineCap = 'round'; fctx.shadowColor = `hsl(${hue},100%,62%)`; fctx.shadowBlur = lite ? 0 : 24 * K;
+    const N = s.pts.length - 1;
     for (let k = 0; k < N; k++) { // a crescent: thin at both ends, full in the middle, fading as it ages
-      const [x0, y0] = tip(s.from + (s.to - s.from) * (k / N)), [x1, y1] = tip(s.from + (s.to - s.from) * ((k + 1) / N));
+      const [x0, y0] = s.pts[k], [x1, y1] = s.pts[k + 1];
       const body = Math.sin(((k + 1) / N) * Math.PI);
-      fctx.strokeStyle = `rgba(196,255,238,${(s.life * body * 0.95).toFixed(3)})`;
+      fctx.strokeStyle = `hsla(${hue},100%,88%,${(s.life * body * 0.95).toFixed(3)})`;
       fctx.lineWidth = (2 + 17 * body * s.life) * K;
       fctx.beginPath(); fctx.moveTo(x0, y0); fctx.lineTo(x1, y1); fctx.stroke();
     }
-    const gx = Math.sin(s.mid), gy = Math.cos(s.mid), len = s.cut * (0.55 + 0.45 * s.life); // along the tip's path at the aim point
+    const { gx, gy } = s, len = s.cut * (0.55 + 0.45 * s.life); // along the tip's path at the aim point
     for (const [off, w, alpha] of [[0, 3.6, 1], [-9, 1.4, 0.5], [9, 1.4, 0.5]]) { // a line of light across the stone, with two fainter echoes
       fctx.strokeStyle = `rgba(255,255,255,${Math.min(1, s.life * 1.7 * alpha).toFixed(3)})`;
       fctx.lineWidth = (w * s.life + 0.5) * K;
@@ -346,7 +351,7 @@ function stepFx(dt) {
     p.vy += ({ sauce: 900, spark: 420, fire: -260, smoke: -90 }[p.kind] ?? 520) * dt; p.x += p.vx * dt; p.y += p.vy * dt; // fire and smoke rise
     fctx.globalAlpha = Math.min(1, p.life * 1.4);
     if (p.kind === 'spark') {
-      fctx.strokeStyle = p.soul ? (p.life > 0.5 ? '#eafff8' : '#3dffc8') : (p.life > 0.5 ? '#fff3b0' : '#ff9a3c'); fctx.lineWidth = p.soul ? 2.8 : 2.2; fctx.lineCap = 'round';
+      fctx.strokeStyle = p.soul ? `hsl(${bladeHue()},100%,${p.life > 0.5 ? 94 : 62}%)` : (p.life > 0.5 ? '#fff3b0' : '#ff9a3c'); fctx.lineWidth = p.soul ? 2.8 : 2.2; fctx.lineCap = 'round';
       fctx.beginPath(); fctx.moveTo(p.x, p.y); fctx.lineTo(p.x - p.vx * 0.028, p.y - p.vy * 0.028); fctx.stroke();
     } else {
       fctx.fillStyle = p.kind === 'sauce' ? SAUCES[sauce].drop : p.kind === 'fire' ? (p.life > 0.6 ? '#fff1a8' : p.life > 0.3 ? '#ff9a2e' : '#d2401a') : p.kind === 'smoke' ? 'rgba(46,43,40,0.5)' : dustColour;
@@ -392,13 +397,18 @@ function makeView3D() {
   const asked = {};           // the two larger models are fetched only when a player gets near them
 
   // How each tool is held: the knife comes down from the upper right, the pistol aims up from the lower right.
-  const KNIFE_ANGLE = 0.62, GUN_AIM = -0.45, SAUCE_TILT = -0.6, SWORD_ANGLE = 0.5, FLAME_AIM = -0.4, ROCKET_AIM = -0.45;
-  // The sword swings about the hand on its grip: GRIP is how far that is from the tip, REST how far
-  // back it is held (raised), THROUGH how far the swing carries past the aim point.
-  const SWORD_GRIP = 1.3, SWORD_REST = -0.6, SWORD_THROUGH = 0.85;
+  const KNIFE_ANGLE = 0.62, GUN_AIM = -0.45, SAUCE_TILT = -0.6, FLAME_AIM = -0.4, ROCKET_AIM = -0.45;
+  // The sword stands nearly upright in the hand on the pointer's side of the screen: right-handed on the
+  // right half, left-handed on the left, one the mirror of the other. Its angles are the blade's lean
+  // from straight up, towards the middle of the screen (negative leans back, away from it).
+  const SWORD_GRIP = 1.3;                                          // hand to tip, in sword units
+  const SWORD_REST = -0.3, SWORD_HAND = [0.2, -0.7];               // at the ready: a slight slant, the hand below the aim point and a little to its own side
+  const SWORD_BACK = -0.6, SWORD_HIT = 0.95, SWORD_THROUGH = 1.7;  // the swing: wound back, meeting the aim point, carried through
   // One small object per motion so tweens never cancel each other.
   const stab = { k: 1 }, recoil = { k: 0 }, tilt = { k: 0 }, squeeze = { k: 1 };
-  const arc = { a: SWORD_REST }, burn = { k: 0 }, blast = { k: 0 }, push = { k: 0 }, shot = { k: 0 }, thump = { k: 0 }; // sword, torch, glove (two), rocket (two)
+  const swordSwing = { on: 0, a: SWORD_BACK }, swordHand = { h: 1 }; // on: 0 at the ready, 1 swinging; a: the lean during the swing; h: 1 right-handed, -1 left-handed
+  let swordSide = 1;
+  const burn = { k: 0 }, blast = { k: 0 }, push = { k: 0 }, shot = { k: 0 }, thump = { k: 0 }; // sword, torch, glove (two), rocket (two)
   const away = { knife: { k: 0 }, ketchup: { k: 0 }, sword: { k: 0 }, flame: { k: 0 }, glove: { k: 0 }, rocket: { k: 0 } };
   let handleIdx = 0, chip = null, shotTl = null, flameOn = false;
 
@@ -468,10 +478,14 @@ function makeView3D() {
 
     // the unlockable tools; "gone" is how far each has been carried off for a replacement
     const gone = (k) => away[k].k;
-    { // sword: turns about the grip, so its tip sweeps an arc that passes through the aim point
-      const g = gone('sword'), th = SWORD_ANGLE + arc.a + g * 1.2, r = SWORD_GRIP * size.sword;
-      tools.sword.position.set(target.x + r * (Math.cos(SWORD_ANGLE) - Math.cos(th)) + g * 2.4 * S0, target.y + r * (Math.sin(SWORD_ANGLE) - Math.sin(th)) - g * 0.9 * S0, zh);
-      tools.sword.rotation.z = th;
+    { // sword: waits upright beside the aim point; a swing turns it about the hand so the tip passes through that point
+      const off = target.x - pose.cx, sd = off > 0.05 * S0 ? 1 : off < -0.05 * S0 ? -1 : swordSide;
+      if (sd !== swordSide) { swordSide = sd; gsap.to(swordHand, { h: sd, duration: 0.28, ease: 'power2.inOut', overwrite: true }); } // crossing the middle changes hands
+      const g = gone('sword'), h = swordHand.h, on = swordSwing.on, r = SWORD_GRIP * size.sword;
+      const lean = h * (SWORD_REST + (swordSwing.a - SWORD_REST) * on - g * 1.2);
+      const hx = r * (h * SWORD_HAND[0] * (1 - on) + Math.sin(h * SWORD_HIT) * on), hy = r * (SWORD_HAND[1] * (1 - on) - Math.cos(h * SWORD_HIT) * on); // the hand, from the aim point
+      tools.sword.position.set(target.x + hx - r * Math.sin(lean) + g * 2.4 * S0 * h, target.y + hy + r * Math.cos(lean) - g * 0.9 * S0, zh);
+      tools.sword.rotation.z = lean - Math.PI / 2; // the model runs from its tip back to the grip
     }
     tools.flame.position.set(target.x + gone('flame') * 2.4 * S0, target.y - gone('flame') * 1.2 * S0, zh);
     tools.flame.rotation.z = FLAME_AIM + gone('flame') * 1.5;
@@ -524,8 +538,10 @@ function makeView3D() {
     aim,
     /** the sword's swing in screen pixels, for drawing its trail: centre, radius, and the angles it sweeps */
     swordArc(x, y) {
-      const r = (SWORD_GRIP * size.sword) / stage.wpp();
-      return { cx: x + r * Math.cos(SWORD_ANGLE), cy: y - r * Math.sin(SWORD_ANGLE), r, from: SWORD_ANGLE + SWORD_REST, to: SWORD_ANGLE + SWORD_THROUGH, mid: SWORD_ANGLE };
+      const r = (SWORD_GRIP * size.sword) / stage.wpp(), h = swordSide, pts = [];
+      const px = x + r * h * Math.sin(SWORD_HIT), py = y + r * Math.cos(SWORD_HIT); // the hand
+      for (let i = 0; i <= 24; i++) { const a = SWORD_BACK + (SWORD_THROUGH - SWORD_BACK) * (i / 24); pts.push([px - r * h * Math.sin(a), py - r * Math.cos(a)]); }
+      return { pts, gx: -h * Math.cos(SWORD_HIT), gy: Math.sin(SWORD_HIT) }; // the tip's path, and which way it is travelling as it meets the stone
     },
     setBurning(v) { flameOn = v; },
     /** fetch the larger models a hundred hits before they unlock */
@@ -546,9 +562,15 @@ function makeView3D() {
         setTimeout(() => { parts.flash.visible = false; }, 55);
       } else if (weapon === 'ketchup') {
         gsap.fromTo(squeeze, { k: 0.78 }, { k: 1, duration: 0.4, ease: 'elastic.out(1, 0.4)', overwrite: true });
-      } else if (weapon === 'sword') { // a full downward swing through the aim point, then back up to the ready
-        gsap.killTweensOf(arc);
-        gsap.timeline().to(arc, { a: SWORD_THROUGH, duration: 0.1, ease: 'power2.in' }).to(arc, { a: SWORD_REST, duration: 0.4, ease: 'power2.out' });
+      } else if (weapon === 'sword') { // wound back, a full swing down across the aim point, then back to the ready
+        const sd = target.x < pose.cx ? -1 : 1;
+        if (sd !== swordSide) { swordSide = sd; gsap.killTweensOf(swordHand); swordHand.h = sd; } // a tap on the other side: change hands at once
+        gsap.killTweensOf(swordSwing);
+        swordSwing.a = SWORD_BACK;
+        gsap.timeline()
+          .to(swordSwing, { on: 1, duration: 0.04, ease: 'power2.out' })
+          .to(swordSwing, { a: SWORD_THROUGH, duration: 0.1, ease: 'power2.in' })
+          .to(swordSwing, { on: 0, duration: 0.36, ease: 'power2.inOut' }, '+=0.05');
       } else if (weapon === 'flame') {
         gsap.fromTo(burn, { k: 1 }, { k: 0, duration: 0.45, ease: 'power2.out', overwrite: true });
       } else if (weapon === 'glove') {
@@ -609,6 +631,7 @@ function makeView3D() {
       } else if (w === 'sword' || w === 'flame' || w === 'glove' || w === 'rocket') { // blunt or empty: carried off, and brought back ready
         gsap.timeline({ delay: 0.25 })
           .to(away[w], { k: 1, duration: 0.4, ease: 'power2.in' })
+          .add(() => { if (w === 'sword' && opt.hue != null) parts.swordHue.value = opt.hue; }) // the next sword glows a different colour
           .to(away[w], { k: 0, duration: 0.4, ease: 'power3.out' }, '+=0.3');
       }
     },
@@ -743,6 +766,10 @@ function runOut(w) {
     const next = (sauce + 1) % SAUCES.length;
     view.toolEvent(w, { color: SAUCES[next].bottle });
     setTimeout(() => { sauce = next; }, 700); // splats change colour once the new bottle is in hand
+  } else if (w === 'sword') {
+    const next = (blade + 1) % BLADES.length;
+    view.toolEvent(w, { hue: (BLADES[next] * Math.PI) / 180 });
+    setTimeout(() => { blade = next; }, 700); // sparks and trail change colour once the new sword is in hand
   } else {
     view.toolEvent(w);
   }
@@ -829,11 +856,14 @@ const IMPACT = {
   bolt: (x, y) => { lightning(x, y); puff(x, y, 1.3, 'spark'); flashScreen(0.6); sfx.thunder(); shake(14); },
   gun: (x, y) => { puff(x, y, 0.9, 'spark'); sfx.shot(); shake(6); },
   ketchup: (x, y) => { puff(x, y, 1.1, 'sauce'); sfx.squirt(); },
-  sword: (x, y) => { // the swing's trail and a cut of light, a burst of its own teal sparks, a flash and a heavy blow
+  sword: (x, y) => { // the swing's trail and a cut of light, a burst of sparks in the blade's colour, a flash and a heavy blow
     const swing = view.swordArc(x, y);
-    if (swing) slashes.push({ ...swing, x, y, cut: view.rect().long * 0.2, life: 1 });
-    puff(x, y, 1.6, 'soul'); puff(x, y, 0.8, 'spark');
-    flashScreen(0.24); sfx.cleave(); shake(13);
+    sfx.cleave();
+    gsap.delayedCall(0.1, () => { // the blade lands a moment after the swing starts, as it does in the sound
+      if (swing) slashes.push({ ...swing, x, y, cut: view.rect().long * 0.2, life: 1 });
+      puff(x, y, 1.6, 'soul'); puff(x, y, 0.8, 'spark');
+      flashScreen(0.24); shake(13);
+    });
   },
   flame: (x, y, held) => { puff(x, y, held ? 0.5 : 0.9, 'fire'); if (!held) sfx.roar(); },                             // while held, the roar is kept going by the burn loop
   glove: (x, y) => { puff(x, y, 1.0, 'spark'); flashScreen(0.28); sfx.blast(); shake(8); },
