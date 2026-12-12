@@ -128,3 +128,33 @@ html[data-torch='bulbs'] .bulbs__wash { opacity: 1; transition: opacity 0.6s 0.9
   .bulb--1 { --x: 19vw; --drop: 29svh; }
   .bulb--2 { --x: 8vw; --drop: 38svh; }
 }
+
+/* ---------- Photo gallery in dark mode: an LED strip down each side of the window ----------
+   Shown while <html data-torch="strips">. Each strip is an aluminium channel (the element), a row of
+   LEDs (::before) that lights from the top down, and the light it throws across the page (::after). */
+.strips { position: fixed; inset: 0; z-index: 46; overflow: hidden; pointer-events: none; visibility: hidden; }
+.noir .strips { visibility: visible; }
+.strip { position: absolute; top: calc(var(--hdr-h) + 2svh); bottom: 4svh; width: 10px; border-radius: 6px; background: linear-gradient(90deg, #2a2826, #57534d 45%, #1c1b19); transition: transform 0.4s ease-in; }
+.strip--l { left: clamp(8px, 1.1vw, 24px); transform: translateX(-70px); }
+.strip--r { right: clamp(8px, 1.1vw, 24px); transform: translateX(70px); }
+.strip::before {
+  content: ''; position: absolute; inset: 6px 2px; border-radius: 3px;
+  background: repeating-linear-gradient(180deg, #fff6d8 0 7px, #c9ab68 7px 9px, #6f5d36 9px 14px);
+  box-shadow: 0 0 8px 2px rgb(255 226 160 / 0.9), 0 0 28px 9px rgb(255 200 110 / 0.5);
+  opacity: 0.1; clip-path: inset(0 0 100% 0); transition: opacity 0.2s, clip-path 0.2s;
+}
+.strip::after { content: ''; position: absolute; top: -25%; bottom: -25%; width: 30vw; opacity: 0; transition: opacity 0.4s; background: radial-gradient(ellipse 100% 50% at 0 50%, rgb(255 214 140 / 0.3), rgb(255 206 130 / 0.1) 42%, transparent 74%); } /* a glow that dies away sideways and towards both ends, with no hard edge */
+.strip--l::after { left: 100%; }
+.strip--r::after { right: 100%; transform: scaleX(-1); }
+html[data-torch='strips'] .strip { transform: none; transition: transform 0.7s cubic-bezier(0.3, 1.2, 0.4, 1); }
+html[data-torch='strips'] .strip::before { opacity: 1; clip-path: inset(0); transition: opacity 0.2s 0.5s, clip-path 0.9s 0.5s ease-out; animation: strip-hum 6s 1.8s linear infinite; }
+html[data-torch='strips'] .strip::after { opacity: 1; transition: opacity 0.7s 0.9s; }
+@keyframes strip-hum { 0%, 46%, 49%, 100% { opacity: 1; } 47.500% { opacity: 0.86; } }
+.lite .strip::before { animation: none !important; }
+@media (max-width: 900px) {
+  .strip { width: 5px; }
+  .strip--l { left: 4px; }
+  .strip--r { right: 4px; }
+  .strip::before { inset: 4px 1px; }
+  .strip::after { width: 46vw; }
+}

@@ -7,6 +7,8 @@
 //                                different names, so the light moves as you go down the page.
 //                                "bulbs" is the odd one out: no torches, but two clear filament
 //                                bulbs hanging on their flex at the left (used on the home hero).
+//                                "strips" likewise has no torches: an LED strip runs down each side of
+//                                the window (used on the photo gallery).
 //   data-torch-at="#selector"    optional: what they point at (default: the section itself)
 //   data-torch-y="0.3"           optional, for "sides": how far down the screen they sit (0 to 1)
 //   data-torch-wide              optional: a broader beam
@@ -81,6 +83,7 @@ export function initNoir() {
     <div class="noirfx" aria-hidden="true"><div class="noirfx__shade"></div></div>
     <div class="torches" aria-hidden="true">${torch('a')}${torch('b')}${torch('c')}${torch('d')}</div>
     <div class="bulbs" aria-hidden="true"><i class="bulbs__wash"></i>${bulb(1)}${bulb(2)}</div>
+    <div class="strips" aria-hidden="true"><i class="strip strip--l"></i><i class="strip strip--r"></i></div>
     <div class="modecut" aria-hidden="true"></div>`);
   const shade = document.querySelector('.noirfx__shade');
   const cut = document.querySelector('.modecut');
