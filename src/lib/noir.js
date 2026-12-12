@@ -6,7 +6,7 @@
 //                                screen. One of the names in PLACES below. Neighbouring sections use
 //                                different names, so the light moves as you go down the page.
 //                                "bulbs" is the odd one out: no torches, but two clear filament
-//                                bulbs hanging on their flex at the right (used on the home hero).
+//                                bulbs hanging on their flex at the left (used on the home hero).
 //   data-torch-at="#selector"    optional: what they point at (default: the section itself)
 //   data-torch-y="0.3"           optional, for "sides": how far down the screen they sit (0 to 1)
 //   data-torch-wide              optional: a broader beam

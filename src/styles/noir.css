@@ -101,15 +101,15 @@ body[data-page='smash'] .noirfx__shade { opacity: 0.6; }
 .noir .hero__h--front { mix-blend-mode: difference; }
 .noir .hero__h--front .f { color: #f6eeda; }
 
-/* ---------- Home hero in dark mode: two clear 100 W filament bulbs hanging on their flex at the right ----------
+/* ---------- Home hero in dark mode: two clear 100 W filament bulbs hanging on their flex at the left ----------
    Shown while <html data-torch="bulbs"> (set by noir.js for the section that asks for them). They sit
    under the header, so the flex passes behind its buttons. */
 .bulbs { position: fixed; inset: 0; z-index: 46; overflow: hidden; pointer-events: none; visibility: hidden; }
 .noir .bulbs { visibility: visible; }
-.bulbs__wash { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; background: radial-gradient(ellipse 60vmax 48vmax at 87% 30%, rgb(255 206 130 / 0.17), transparent 68%); } /* their light on the room */
+.bulbs__wash { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; background: radial-gradient(ellipse 60vmax 48vmax at 13% 30%, rgb(255 206 130 / 0.17), transparent 68%); } /* their light on the room */
 .bulb { position: absolute; top: 0; left: var(--x); width: 0; --w: clamp(54px, 8.4svh, 124px); transform: translateY(-112%); transition: transform 0.45s ease-in; }
-.bulb--1 { --x: 83vw; --drop: 15svh; --t: 5.4s; }
-.bulb--2 { --x: 90.500vw; --drop: 31svh; --t: 6.7s; }
+.bulb--1 { --x: 17vw; --drop: 15svh; --t: 5.4s; }
+.bulb--2 { --x: 9.500vw; --drop: 31svh; --t: 6.7s; }
 .bulb__swing { transform-origin: 50% 0; animation: bulb-swing var(--t) ease-in-out infinite alternate; }
 .bulb__wire { display: block; width: 2px; height: var(--drop); margin-left: -1px; background: linear-gradient(#45413c, #1d1b19); }
 .bulb svg { display: block; width: var(--w); max-width: none; height: auto; margin-left: calc(var(--w) / -2); overflow: visible; }
@@ -125,6 +125,6 @@ html[data-torch='bulbs'] .bulbs__wash { opacity: 1; transition: opacity 0.6s 0.9
 .lite .bulb__swing, .lite .bulb__fil, .lite .bulb__glow { animation: none !important; }
 @media (max-width: 900px) { /* phones: shorter bulbs, hanging beside the slab rather than over the headline */
   .bulb { --w: clamp(40px, 6.2svh, 70px); }
-  .bulb--1 { --x: 80vw; --drop: 29svh; }
-  .bulb--2 { --x: 92vw; --drop: 38svh; }
+  .bulb--1 { --x: 19vw; --drop: 29svh; }
+  .bulb--2 { --x: 8vw; --drop: 38svh; }
 }
