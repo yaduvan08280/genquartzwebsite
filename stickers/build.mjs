@@ -22,7 +22,7 @@ const BLEED = 3; // mm
 
 // ---------- what goes on them ----------
 const SITE = 'www.genquartz.com';
-const PHONE = '+91 85699 66304';
+const PHONE = '+91 86198 99159';
 const TAGLINE = 'Built for your generations';
 const SAMPLES = ['calacatta-laza-grey', 'bianco-white', 'thassos-carrara', 'sparkle-white', 'thassos-white'];
 
