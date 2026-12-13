@@ -145,3 +145,13 @@ genquartz.com and www.genquartz.com are served from this computer through a Clou
   the two "Tunnel" records named genquartz.com and www, and add two A records for genquartz.com
   pointing to 13.248.243.5 and 76.223.105.230 (proxied), plus whatever www pointed to at GoDaddy.
   The email records (MX, SRV, TXT, email) were not changed.
+
+## Stickers for the sample box
+
+`node stickers/build.mjs` draws the box stickers in the look of the site and writes them to `stickers/`:
+
+- `print/` — one PDF per sticker size, pages at the cut size (26 × 12 cm strips, 10 × 10 cm sample names, 11.5 × 10.5 cm web address)
+- `print-with-bleed/` — the same with 3 mm of extra background on every side, for printers who ask for bleed
+- `preview/` — a picture of each sticker, and `all-stickers.png` with the whole set
+
+They are all shapes and type, so they print sharp at any size. The wording, phone number and which samples get a name sticker are at the top of `stickers/build.mjs`; slab names and codes come from `src/data/slabs.json`.
