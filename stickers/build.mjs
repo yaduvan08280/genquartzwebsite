@@ -45,26 +45,18 @@ const ICONS = [
   ['Hygienic', '', '<path d="M40 14c3 17 9 23 26 26-17 3-23 9-26 26-3-17-9-23-26-26 17-3 23-9 26-26z" fill="currentColor"/><path d="M76 8c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12zM72 58c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12zM20 66c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9z" fill="currentColor"/>'],
 ];
 
-// the rings from the game's arena, centred on a point of the sticker (mm from its top left)
-const rings = (x, y, { step = 13, width = 4.6, count = 26, first = 9 } = {}) =>
-  `<svg class="rings" style="left:${x}mm;top:${y}mm" width="1" height="1">${Array.from({ length: count }, (_, i) => `<circle r="${first + i * step}mm" stroke-width="${width}mm"/>`).join('')}</svg>`;
-
 const CSS = `
 @font-face { font-family: 'Unbounded'; font-weight: 800; src: url('${font('@fontsource/unbounded/files/unbounded-latin-800-normal.woff2')}') format('woff2'); }
 @font-face { font-family: 'Teko'; font-weight: 500; src: url('${font('@fontsource/teko/files/teko-latin-500-normal.woff2')}') format('woff2'); }
 @font-face { font-family: 'Teko'; font-weight: 600; src: url('${font('@fontsource/teko/files/teko-latin-600-normal.woff2')}') format('woff2'); }
 @font-face { font-family: 'Fraunces'; font-weight: 100 900; font-style: italic; src: url('${font('@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2')}') format('woff2'); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --maroon: #3e1518; --rose: #ae636a; --blush: #fcefec; --charcoal: #1e1e1e; --accent: #f4c15d; }
+:root { --dark: #141414; --blush: #fcefec; --accent: var(--blush); } /* one ink, the site's blush, on a dark ground */
 html, body { background: #fff; }
 .page { position: relative; overflow: hidden; width: calc(var(--w) + 2 * var(--b)); height: calc(var(--h) + 2 * var(--b)); background: var(--bg); color: var(--fg); break-after: page; break-inside: avoid; }
 .art { position: absolute; left: var(--b); top: var(--b); width: var(--w); height: var(--h); padding: var(--pad, 11mm); display: flex; flex-direction: column; }
-.t-rose { --bg: var(--rose); --fg: var(--blush); --ring: rgb(62 21 24 / 0.2); --hi: var(--accent); --hi-ink: var(--charcoal); }
-.t-charcoal { --bg: var(--charcoal); --fg: var(--blush); --ring: rgb(174 99 106 / 0.2); --hi: var(--accent); --hi-ink: var(--charcoal); }
-.t-blush { --bg: var(--blush); --fg: var(--maroon); --ring: rgb(174 99 106 / 0.13); --hi: var(--maroon); --hi-ink: var(--blush); }
-.rings { position: absolute; overflow: visible; }
-.rings circle { fill: none; stroke: var(--ring); }
-.art > :not(.rings, .band) { position: relative; }
+.t-dark { --bg: var(--dark); --fg: var(--blush); --hi: var(--blush); --hi-ink: var(--dark); }
+.art > :not(.band) { position: relative; }
 .logo { display: block; height: 100%; width: auto; }
 
 /* type, as on the site: Unbounded for statements, Teko for labels, Fraunces for a spoken line */
@@ -138,38 +130,33 @@ html, body { background: #fff; }
 .nm .grow { justify-content: center; padding-bottom: 11mm; padding-top: 2mm; }
 .nm .name .d { display: block; }
 .nm .name .d + .d { margin-top: 1.3mm; }
-.nm .code { align-self: flex-start; margin-top: 4.6mm; border: 0.5mm dashed var(--maroon); border-radius: 3mm; padding: 2.9mm 4mm 2.6mm; font-size: 6.8mm; letter-spacing: 0.03em; }
-.band { position: absolute; left: calc(-1 * var(--b)); right: calc(-1 * var(--b)); bottom: calc(-1 * var(--b)); height: calc(15mm + var(--b)); padding-bottom: var(--b); background: var(--maroon); color: var(--blush); display: grid; place-items: center; }
+.nm .code { align-self: flex-start; margin-top: 4.6mm; border: 0.5mm dashed var(--fg); border-radius: 3mm; padding: 2.9mm 4mm 2.6mm; font-size: 6.8mm; letter-spacing: 0.03em; }
+.band { position: absolute; left: calc(-1 * var(--b)); right: calc(-1 * var(--b)); bottom: calc(-1 * var(--b)); height: calc(15mm + var(--b)); padding-bottom: var(--b); background: var(--fg); color: var(--bg); display: grid; place-items: center; }
 .band .k { font-size: 6mm; letter-spacing: 0.16em; padding-top: 0.8mm; }
 `;
 
 // ---------- the stickers ----------
 const fit = (text, cls, to, max = 99) => `<span class="d fit ${cls}" data-fit="${to}" data-max="${max}">${text}</span>`;
 
-const tagline = () => `<div class="art tag t-rose">${rings(236, 104)}
-  <div class="row"><span class="mk">${MARK}</span><span class="k">Quartz slabs for Indian homes</span></div>
+const tagline = () => `<div class="art tag t-dark"><div class="row"><span class="mk">${MARK}</span><span class="k">Quartz slabs for Indian homes</span></div>
   <div class="grow">${fit('Built for your', '', 238)}${fit('Generations', 'out', 238)}</div>
   <div class="row"><span class="say">Haldi ho ya chai, kuch bigad na paaye.</span><span class="k pill">${SITE}</span></div>
 </div>`;
 
-const difference = () => `<div class="art dif t-charcoal">${rings(130, 150, { step: 15 })}
-  ${fit('The <span class="d out" style="--sw:0.9mm">quartz</span> difference', '', 238)}
+const difference = () => `<div class="art dif t-dark">${fit('The <span class="d out" style="--sw:0.9mm">quartz</span> difference', '', 238)}
   <hr>
   <ul>${ICONS.map(([a, b, d]) => `<li><svg viewBox="0 0 100 100">${d}</svg><span class="k">${a}${b ? `<br>${b}` : ''}</span></li>`).join('')}</ul>
 </div>`;
 
-const logoStrip = () => `<div class="art lg t-blush">${rings(130, 60, { step: 12, width: 4.2 })}
-  ${FULL}
+const logoStrip = () => `<div class="art lg t-dark">${FULL}
   <span class="k">${TAGLINE}</span>
 </div>`;
 
-const warranty = () => `<div class="art war t-rose">${rings(64, 60, { step: 14, width: 5 })}
-  <span class="d num">20</span>
+const warranty = () => `<div class="art war t-dark"><span class="d num">20</span>
   <div class="side">${fit('Year', 'out', 110, 30)}${fit('Warranty', '', 110)}<span class="k pill">${SITE}</span></div>
 </div>`;
 
-const certs = () => `<div class="art cer t-charcoal">${rings(260, 0, { step: 14 })}
-  <div class="cols">
+const certs = () => `<div class="art cer t-dark"><div class="cols">
     <div class="brand">${FULL}<span class="k">${TAGLINE}</span></div>
     <div class="mid"><span class="k hi">Our certifications</span>
       <div class="seals">
@@ -186,8 +173,7 @@ const certs = () => `<div class="art cer t-charcoal">${rings(260, 0, { step: 14 
   <div class="row foot"><span class="k">${SITE}</span><i></i><span class="k">${PHONE}</span></div>
 </div>`;
 
-const web = () => `<div class="art web t-charcoal" style="--pad:9.5mm">${rings(57.5, 56, { step: 11, width: 4 })}
-  <div class="row"><span class="mk">${MARK}</span><span class="k hi">See every slab</span></div>
+const web = () => `<div class="art web t-dark" style="--pad:9.5mm"><div class="row"><span class="mk">${MARK}</span><span class="k hi">See every slab</span></div>
   <div class="grow"><span class="k hi www">www.</span>${fit('Gen', '', 97, 15.6)}${fit('Quartz', '', 97, 15.6)}${fit('.com', 'out', 97, 15.6)}</div>
   <span class="k">${TAGLINE}</span>
 </div>`;
@@ -195,8 +181,7 @@ const web = () => `<div class="art web t-charcoal" style="--pad:9.5mm">${rings(5
 const sample = (id) => {
   const s = slabList.find((x) => x.id === id);
   if (!s) throw new Error(`No slab called ${id} in slabs.json`);
-  return `<div class="art nm t-blush">${rings(100, 0, { step: 10, width: 3.6 })}
-  <div class="row"><span class="mk">${MARK}</span><span class="k">${s.collection} collection</span></div>
+  return `<div class="art nm t-dark"><div class="row"><span class="mk">${MARK}</span><span class="k">${s.collection} collection</span></div>
   <div class="grow"><div class="name" data-fit-lines="76" data-max="12.5">${s.name.split(' ').map((w) => `<span class="d">${w}</span>`).join('')}</div><span class="d code">${s.code}</span></div>
   <div class="band"><span class="k">${SITE}</span></div>
 </div>`;
@@ -211,7 +196,7 @@ const SHEETS = [
 const html = (sheet, bleed) => `<!doctype html><html><head><meta charset="utf-8"><title>${sheet.file}</title>
 <style>@page { size: ${sheet.w + 2 * bleed}mm ${sheet.h + 2 * bleed}mm; margin: 0; }
 :root { --w: ${sheet.w}mm; --h: ${sheet.h}mm; --b: ${bleed}mm; }${CSS}</style></head><body>
-${sheet.pages.map(([name, art]) => `<section class="page ${art.match(/t-(rose|charcoal|blush)/)[0]}" data-name="${name}">${art}</section>`).join('\n')}
+${sheet.pages.map(([name, art]) => `<section class="page ${'t-dark'}" data-name="${name}">${art}</section>`).join('\n')}
 <script>
 // Make each headline exactly as wide as asked (mm), up to a largest size, once the fonts are in.
 window.fitted = document.fonts.ready.then(() => {
@@ -292,7 +277,7 @@ try {
   rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 
-// ---------- one picture of the whole set, on black like the box ----------
+// ---------- one picture of the whole set (on grey, so the dark stickers show) ----------
 {
   const { default: sharp } = await import('sharp');
   const P = join(OUT, 'preview'), G = 28;
@@ -303,6 +288,6 @@ try {
   parts.push({ input: await sharp(join(P, webSheet.pages[0][0] + '.png')).resize(WW, WH).toBuffer(), left: colX, top: G });
   for (const [i, [n]] of nameSheet.pages.entries()) parts.push({ input: await sharp(join(P, n + '.png')).resize(NW, NW).toBuffer(), left: colX + (i % 2) * (NW + G), top: G + WH + G + Math.floor(i / 2) * (NW + G) });
   const W = colX + 2 * NW + 2 * G, H = Math.max(G + stripSheet.pages.length * (SH + G), G + WH + G + Math.ceil(nameSheet.pages.length / 2) * (NW + G));
-  await sharp({ create: { width: W, height: H, channels: 3, background: '#111111' } }).composite(parts).png().toFile(join(P, 'all-stickers.png'));
+  await sharp({ create: { width: W, height: H, channels: 3, background: '#3a3a3a' } }).composite(parts).png().toFile(join(P, 'all-stickers.png'));
   console.log('preview/all-stickers.png');
 }
