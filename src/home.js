@@ -94,7 +94,8 @@ initI18n();
 // ---------- Slab browser: collection -> list -> current slab ----------
 let filter = 'all';
 let list = slabs;
-let index = Math.max(0, slabs.findIndex((s) => s.id === 'calacatta-black-tree'));
+const asked = new URLSearchParams(location.search).get('slab'); // arriving from a slab's own page: /?slab=<id>
+let index = Math.max(0, slabs.findIndex((s) => s.id === (slabs.some((x) => x.id === asked) ? asked : 'calacatta-black-tree')));
 const current = () => list[index];
 const swapEls = ['#slabName', '#slabMeta', '#slabTag', '#slabDesc', '.spec', '#pagerName'].map($);
 swapEls.forEach((el) => el.classList.add('swap'));
@@ -112,6 +113,7 @@ function fillSlab() {
   $('#specCollection').textContent = s.collection;
   $('#slabCount').textContent = `${index + 1}/${list.length}`;
   $('#slabCta').href = waLink(t('slabs.wa', { name: s.name, code: s.code ? ` (${s.code})` : '' }));
+  $('#slabMore').href = `/quartz/${s.id}`; // this slab's own page
   document.querySelectorAll('.hero .fallback, .frame .fallback').forEach((img) => { img.src = `/slabs/${s.id}-1024.webp`; img.alt = s.name; });
   // Words that cross the slab need an ink that shows on it: dark on pale stone, pale on black stone.
   document.documentElement.style.setProperty('--on-slab', s.dark ? '#fcefec' : '#1e1e1e');
@@ -171,7 +173,7 @@ fillSlab();
   const fill = () => {
     const cur = sel.value;
     sel.innerHTML = `<option value="">${t('enq.slabAny')}</option>` + slabs.map((s) => `<option>${s.name}</option>`).join('');
-    sel.value = cur;
+    sel.value = cur || slabs.find((s) => s.id === asked)?.name || '';
     $('#enqWa').href = waLink(t('enq.waText'));
   };
   fill();

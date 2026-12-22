@@ -6,3 +6,10 @@ dist
 
 screenshots/
 /data-live/
+
+# written on every build by scripts/seo.mjs
+/quartz/
+/guide/
+/public/sitemap.xml
+/public/llms.txt
+/public/share/

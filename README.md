@@ -155,3 +155,15 @@ genquartz.com and www.genquartz.com are served from this computer through a Clou
 - `preview/` — a picture of each sticker, and `all-stickers.png` with the whole set
 
 They are all shapes and type, so they print sharp at any size. The wording, phone number and which samples get a name sticker are at the top of `stickers/build.mjs`; slab names and codes come from `src/data/slabs.json`.
+
+## Being found: search engines and AI assistants
+
+`scripts/seo.mjs` runs on every build (it is called from `vite.config.js`) and writes, from the same data as the site:
+
+- a page for every slab at `/quartz/<slab>`, the designs index at `/quartz/`, and the guides at `/guide/` (the text of the guides is in `scripts/seo-guides.mjs`). These pages read without JavaScript.
+- `sitemap.xml`, `llms.txt` (a summary for AI assistants) and the link-preview pictures in `/share/`.
+- the title, description, canonical address and structured data of every page, and the English text of the home page straight into its markup, so a crawler that does not run JavaScript still reads it.
+
+`public/robots.txt` lets every crawler in, except to `/admin` and `/api/`. The address used everywhere is `https://genquartz.com` (`ORIGIN` in `scripts/seo.mjs`).
+
+After the site is live, add it in Google Search Console and submit `https://genquartz.com/sitemap.xml`.

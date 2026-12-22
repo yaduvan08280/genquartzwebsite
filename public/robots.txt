@@ -1,0 +1,7 @@
+# GenQuartz: everything public may be crawled, by search engines and AI assistants alike.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://genquartz.com/sitemap.xml

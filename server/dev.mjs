@@ -12,7 +12,7 @@ const vite = await createVite({ server: { middlewareMode: true, hmr: { server } 
 server.on('request', (req, res) => {
   const path = req.url.split('?')[0];
   if (path.startsWith('/api')) return nodeApi(req, res);
-  if (PAGES.has(path)) req.url = req.url.replace(path, `${path}.html`);
+  if (PAGES.has(path) || /^\/(quartz|guide)\/[a-z0-9-]+$/.test(path)) req.url = req.url.replace(path, `${path}.html`);
   vite.middlewares(req, res, () => { res.statusCode = 404; res.end('Not found'); });
 });
 server.on('error', (err) => {

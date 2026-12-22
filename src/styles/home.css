@@ -160,6 +160,7 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
 .spec dt { font-family: var(--f-head); font-weight: 500; font-size: 17px; line-height: 1; text-transform: uppercase; letter-spacing: 0.03em; }
 .spec dd { margin: 4px 0 0; font-family: var(--f-head); font-weight: 500; font-size: clamp(24px, 1.9vw, 31px); line-height: 1; color: var(--ink); text-transform: uppercase; }
 .slabs__cta { margin-top: 28px; width: min(100%, 330px); }
+.slabs__more { display: inline-flex; align-items: center; min-height: 44px; margin-left: 14px; font-family: var(--f-head); font-weight: 500; font-size: 19px; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; text-decoration: underline; text-underline-offset: 4px; }
 
 .pager { grid-column: 1 / -1; display: grid; justify-items: center; gap: 8px; }
 .pager__row { display: flex; align-items: center; gap: 22px; }
@@ -316,6 +317,15 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
 .lang-hi .marquee__track span { font-family: var(--f-head); font-weight: 700; }
 @keyframes slide { to { transform: translateX(-50%); } }
 
+/* Every design by name, as plain links: for people who want the list, and for search engines */
+.designs { max-width: 1480px; margin: 0 auto; padding: clamp(40px, 7svh, 80px) var(--pad) 10px; }
+.designs__title { font-family: var(--f-head); font-weight: 600; font-size: 30px; line-height: 1; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 14px; }
+.designs__title a { text-decoration: none; }
+.designs__row { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 8px 0; border-top: 1px dashed color-mix(in srgb, currentColor 30%, transparent); font-size: 15px; line-height: 1.5; }
+.designs__row b { flex: 0 0 100px; font-family: var(--f-head); font-weight: 500; font-size: 18px; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.75; }
+.designs__row a { text-decoration: none; opacity: 0.86; padding: 3px 0; }
+.designs__row a:hover { opacity: 1; text-decoration: underline; }
+
 .foot { max-width: 1480px; margin: 0 auto; padding: clamp(50px, 8svh, 100px) var(--pad) 86px; display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 32px; font-size: 16px; }
 .foot__brand .logo { width: 150px; height: 104px; color: var(--pink); margin-bottom: 12px; }
 .foot__brand p { opacity: 0.7; }
@@ -410,6 +420,7 @@ body[data-tone='charcoal'] .corner .chip { color: #f6c4c0; }
   .slabs__tag { order: 4; }
   .slabs__desc { order: 5; max-width: 30em; }
   .slabs__cta { order: 6; }
+  .slabs__more { order: 6; margin-left: 0; }
   .slabs__meta { order: 7; }
   .spec { order: 8; max-width: 480px; }
   .pager { order: 9; }

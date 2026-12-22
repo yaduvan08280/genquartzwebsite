@@ -1,5 +1,14 @@
 import { defineConfig } from 'vite';
-import { resolve } from 'node:path';
+import { resolve, relative } from 'node:path';
+import { buildSeo, fillPage } from './scripts/seo.mjs';
+
+// Pages for search engines and AI assistants (one per slab, the designs index, the guides), the
+// sitemap and llms.txt are written afresh on every build and every start of the dev server.
+const seoPages = await buildSeo();
+const seo = () => ({
+  name: 'gq-seo',
+  transformIndexHtml: { order: 'pre', handler: (html, ctx) => fillPage(html, relative(import.meta.dirname, ctx.filename).replace(/\.html$/, '').replace(/^index$/, 'home')) }, // only the hand-written pages at the top level have an entry
+});
 
 // Every px length in our own stylesheets is multiplied by --k: a number that is 1 on ordinary
 // screens and grows on very large ones (set in :root in src/styles/base.css). That single switch
@@ -20,6 +29,7 @@ scalePx.postcss = true;
 
 export default defineConfig({
   appType: 'mpa',
+  plugins: [seo()],
   css: { postcss: { plugins: [scalePx()] } },
   build: {
     target: 'es2020',
@@ -29,6 +39,7 @@ export default defineConfig({
         smash: resolve(import.meta.dirname, 'smash.html'),
         admin: resolve(import.meta.dirname, 'admin.html'),
         privacy: resolve(import.meta.dirname, 'privacy.html'),
+        ...seoPages,
       },
     },
   },
