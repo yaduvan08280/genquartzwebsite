@@ -152,7 +152,7 @@ function slabPage(s) {
       additionalProperty: [['Collection', s.collection], ['Thickness', THICKNESS.replace(' · ', ', ')], ['Slab sizes', SIZES.join(', ')], ['Used for', USES]].map(([name, value]) => ({ '@type': 'PropertyValue', name, value })),
     }],
     body: `    <article class="slab">
-      <div class="slab__pic"><img src="/slabs/${s.id}-1024.webp" srcset="/slabs/${s.id}-1024.webp 1024w, /slabs/${s.id}-2048.webp 2048w" sizes="(min-width: 900px) 560px, 92vw" width="1024" height="512" alt="${esc(s.name)} quartz slab${esc(code)}, full slab view" /></div>
+      <div class="slab__pic"><img src="/slabs/${s.id}-1024.webp" srcset="/slabs/${s.id}-1024.webp 1024w, /slabs/${s.id}-2048.webp 2048w" sizes="(min-width: 861px) 800px, 600px" width="1024" height="512" alt="${esc(s.name)} quartz slab${esc(code)}, full slab view" /></div>
       <div class="slab__text">
         <p class="eyebrow">${esc(s.collection)} collection${s.code ? ` · ${esc(s.code)}` : ''}</p>
         <h1>${esc(s.name)} <small>quartz slab</small></h1>
