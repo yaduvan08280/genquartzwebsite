@@ -5,6 +5,7 @@ body.doc { background: var(--blush) var(--grain); color: var(--charcoal); font-s
 .doc__hdr, .doc main, .doc__foot { max-width: 1180px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 32px); }
 .doc__hdr { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-block: 16px; }
 .doc__home { display: block; width: 104px; height: 60px; color: var(--maroon); }
+.doc__mode { margin-right: auto; color: var(--maroon); }
 .doc__nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 22px; font-family: var(--f-head); font-weight: 500; font-size: 21px; line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; }
 .doc__nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .doc__nav a:hover { text-decoration: underline; }
@@ -67,6 +68,14 @@ body.doc { background: var(--blush) var(--grain); color: var(--charcoal); font-s
 .prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px dashed var(--maroon); }
 .prose thead th { font-family: var(--f-head); font-weight: 600; font-size: 22px; text-transform: uppercase; color: var(--maroon); }
 .prose tbody th { font-weight: 600; width: 26%; }
+
+/* Dark cinema mode, shared with the rest of the site: a black page, paper-coloured type, and
+   pictures in black and white until the pointer is on them. */
+body.doc { transition: background-color 0.4s, color 0.4s; }
+.noir body.doc { --blush: #151412; --maroon: #efe6d2; --charcoal: #cfc6b3; }
+.noir .doc img { filter: grayscale(1) sepia(0.3) contrast(1.08) brightness(0.9); transition: filter 0.6s, transform 0.3s; }
+.noir .slab__pic:hover img, .noir .card:hover img { filter: none; }
+.noir .slab__pic, .noir .card img { box-shadow: 0 14px 34px rgb(0 0 0 / 0.6); }
 
 @media (max-width: 860px) {
   .slab { grid-template-columns: minmax(0, 1fr); }

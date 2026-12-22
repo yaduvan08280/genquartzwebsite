@@ -8,7 +8,7 @@
 // and gives Vite the page <head> tags, the structured data and the text that is otherwise only
 // put on the home page by JavaScript.
 //
-// The generated pages need no JavaScript to read. Their text comes from src/lib/strings.js,
+// The generated pages need no JavaScript to read (their only script is the dark-mode switch). Their text comes from src/lib/strings.js,
 // src/lib/config.js, src/data/slabs.json and scripts/seo-guides.mjs: change it there, not here.
 import { mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -113,12 +113,17 @@ const shell = ({ path, title, description, image, type, data, crumbs = [], body 
   ${head({ title, description, path, image, type })}
   <meta name="theme-color" content="#AE636A" />
   <link rel="icon" href="/favicon.png" />
+  <script>try { if (localStorage.getItem('gq.mode') === 'dark') document.documentElement.classList.add('noir'); } catch (e) {}</script>
   ${ld({ '@context': 'https://schema.org', '@graph': [...data, ...(crumbs.length ? [{ '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...crumbs].map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${ORIGIN}${to}` })) }] : [])] })}
   <script type="module" src="/src/pages.js"></script>
 </head>
 <body class="doc">
   <header class="doc__hdr">
     <a class="doc__home" href="/" aria-label="GenQuartz home"><span class="logo"></span></a>
+    <button class="hdr__round hdr__mode doc__mode" data-mode-toggle type="button" aria-pressed="false" aria-label="Dark cinema mode">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z" fill="currentColor"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3" fill="currentColor"/><path d="M12 2.5v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    </button>
     <nav class="doc__nav" aria-label="Main"><a href="/quartz/">Designs</a><a href="/guide/">Guides</a><a href="/smash">Smash the slab</a><a class="btn btn--accent" href="/#enquire">Enquire</a></nav>
   </header>
   <main>
