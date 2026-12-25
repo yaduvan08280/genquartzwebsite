@@ -126,6 +126,45 @@ export const GUIDES = ({ sizes, thickness, count, collections }) => [
 <h2>How many slabs will I need?</h2>
 <p>It depends on your layout, the slab size and how the pattern is matched at joints. Send us a drawing or the counter lengths and depths, and our team in Jaipur will work out the number of slabs with your fabricator. <a href="/#enquire">Send an enquiry</a>.</p>`,
   },
+  {
+    slug: 'how-to-choose-a-quartz-brand',
+    title: 'How to choose a quartz slab brand: 8 things to check',
+    summary: 'What to ask any quartz brand before you buy: who makes it, certifications, stains, silica, warranty, slab size, design consistency and the full installed cost.',
+    body: `
+<p>Most quartz slabs look alike in a showroom. The differences show up years later, in stains, chipped edges and whether anyone answers a warranty call. These eight checks apply to any brand. Under each one is what GenQuartz can tell you.</p>
+
+<h2>1. Who makes it, and for how long</h2>
+<p>A brand name on a sample tells you little. Ask who manufactures the slab, since when, and where else they sell. A maker that supplies demanding export markets has had its product tested by buyers who return what fails.</p>
+<p><strong>GenQuartz:</strong> made by Levanto Quartz, which has been making quartz surfaces since 2010 and exports them around the world, with the USA as its leading market.</p>
+
+<h2>2. Independent certifications</h2>
+<p>Ask to see certificates, not logos. The useful ones are a quality-management standard for the factory (ISO 9001), a workplace-safety standard, and a food-contact standard such as NSF for surfaces that food touches.</p>
+<p><strong>GenQuartz:</strong> Levanto Quartz holds ISO 9001:2015, OHSAS 18001 and NSF certifications.</p>
+
+<h2>3. Stains and porosity</h2>
+<p>A well-made quartz slab is non-porous, so liquids stay on the surface. This matters most in a kitchen that uses turmeric, oil and tea every day. Do not take anyone's word for it: ask for a sample and test it at home with haldi, chai and oil.</p>
+<p><strong>GenQuartz:</strong> non-porous, so haldi, chai and oil wipe off, and the slab never needs sealing. Ask us for a sample and try it.</p>
+
+<h2>4. Silica content</h2>
+<p>Traditional engineered quartz contains crystalline silica, whose dust is a health risk for the people who cut and polish slabs. Low-silica and silica-free surfaces are now available. If your fabricator raises it, ask the brand what it offers.</p>
+<p><strong>GenQuartz:</strong> our Zero Silica quartz surfaces are made without crystalline silica.</p>
+
+<h2>5. Warranty</h2>
+<p>Ask three things: how many years, what exactly is covered, and who honours it. Get it in writing with your invoice. A long warranty from a company that will not be there is worth less than a shorter one from a maker with a track record.</p>
+<p><strong>GenQuartz:</strong> our slabs come with a 20-year warranty. Ask our team for the written terms before you buy.</p>
+
+<h2>6. Slab size and thickness</h2>
+<p>Bigger slabs mean fewer joints on islands and long counters. Check the sizes and thicknesses actually in stock, not only those in the catalogue.</p>
+<p><strong>GenQuartz:</strong> slabs of ${sizes.join(', ')}, in ${thickness.replace(' · ', ' and ')}.</p>
+
+<h2>7. Design range and consistency</h2>
+<p>A small sample cannot show how a vein runs across three metres. Ask to see a picture of the full slab, and check that two slabs of one design match if your kitchen needs more than one.</p>
+<p><strong>GenQuartz:</strong> ${count} designs in ${collections.length} collections, each shown as a full slab on <a href="/quartz/">its own page</a>.</p>
+
+<h2>8. The full installed cost</h2>
+<p>The slab is only part of the bill. Cutting, edge work, cut-outs for the sink and hob, transport and fitting all add to it. Compare complete written quotes, and compare what each warranty covers, not just the logo on the sample.</p>
+<p><strong>GenQuartz:</strong> we quote on enquiry, for the design, thickness and quantity you need. <a href="/#enquire">Ask for samples and a quote</a>.</p>`,
+  },
 ];
 
 export const FAQ = ({ sizes, thickness, count, collections, phone, email, address }) => [
@@ -137,6 +176,8 @@ export const FAQ = ({ sizes, thickness, count, collections, phone, email, addres
   ['What can quartz slabs be used for?', `Kitchen countertops and islands, vanity tops, dining and table tops, and feature walls. Quartz is an indoor surface.`],
   ['Is quartz good for an Indian kitchen?', `Yes. Engineered quartz is non-porous, so haldi, chai and oil wipe off and the surface never needs sealing. It also resists scratches and everyday kitchen heat. Use a trivet for pans straight off the flame.`],
   ['What is Zero Silica quartz?', `Our Zero Silica quartz surfaces are made without crystalline silica. That makes them a safer choice for your family, your spaces and the environment, with the strength and style of premium quartz.`],
+  ['What warranty does GenQuartz give?', `GenQuartz slabs come with a 20-year warranty. Ask our team for the written warranty terms before you buy.`],
+  ['How do I compare quartz brands?', `Check who manufactures the slab and for how long, independent certifications, stain resistance on a real sample, silica content, the written warranty, slab sizes, design consistency and the full installed cost. Our guide to choosing a quartz brand goes through each one.`],
   ['How much does a GenQuartz slab cost?', `We do not publish prices online, because the price depends on the design, thickness, slab size and quantity. Send an enquiry and our team will reply with a quote.`],
   ['Can I get samples?', `Yes. Tell us which designs you like through the enquiry form or on WhatsApp and our team in Jaipur will arrange samples.`],
   ['Where are you and how do I reach you?', `${address}, Rajasthan, India. Call +91 ${phone} or write to ${email}.`],

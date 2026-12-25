@@ -94,7 +94,23 @@ initI18n();
 // ---------- Slab browser: collection -> list -> current slab ----------
 let filter = 'all';
 let list = slabs;
-const asked = new URLSearchParams(location.search).get('slab'); // arriving from a slab's own page: /?slab=<id>
+// Arriving from a slab's own page: /#slab=<id> shows that slab, /#enquire=<id> opens the form for it.
+// (The slab rides after the # so that search engines do not count 37 extra copies of this page.
+// Older links used /?slab=<id>, which still works.)
+const arrive = /^#(slab|enquire)=([a-z0-9-]+)$/.exec(location.hash);
+const asked = arrive?.[2] || new URLSearchParams(location.search).get('slab');
+if (arrive) { // the address becomes the plain section link, and the page goes there once it is laid out
+  const to = arrive[1] === 'enquire' ? '#enquire' : '#slabs';
+  history.replaceState(null, '', to);
+  // The page grows as its sections are built, so go there a few times until it has settled,
+  // and stop as soon as the visitor scrolls for themselves.
+  let theirs = false;
+  for (const ev of ['wheel', 'touchstart', 'keydown']) window.addEventListener(ev, () => { theirs = true; }, { once: true, passive: true });
+  const go = () => { if (!theirs) document.querySelector(to)?.scrollIntoView(); };
+  const settle = () => [60, 500, 1200, 2400].forEach((ms) => setTimeout(go, ms));
+  if (document.readyState === 'complete') settle(); else window.addEventListener('load', settle);
+}
+window.addEventListener('hashchange', () => { if (/^#(slab|enquire)=/.test(location.hash)) location.reload(); }); // such a link followed while already on this page
 let index = Math.max(0, slabs.findIndex((s) => s.id === (slabs.some((x) => x.id === asked) ? asked : 'calacatta-black-tree')));
 const current = () => list[index];
 const swapEls = ['#slabName', '#slabMeta', '#slabTag', '#slabDesc', '.spec', '#pagerName'].map($);

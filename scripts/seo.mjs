@@ -15,6 +15,7 @@ import { join, resolve, dirname } from 'node:path';
 import { STRINGS, TAGLINES } from '../src/lib/strings.js';
 import { CONFIG, SIZES, THICKNESS } from '../src/lib/config.js';
 import { GUIDES, FAQ } from './seo-guides.mjs';
+import { ABOUT } from './seo-slabs.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 export const ORIGIN = 'https://genquartz.com';
@@ -144,6 +145,7 @@ function slabPage(s) {
   const tag = tagOf(s), code = s.code ? ` (${s.code})` : '';
   const others = slabs.filter((x) => x.collection === s.collection && x.id !== s.id);
   const description = `${s.name} quartz slab${code}: ${tag ? lower(tag) + '. ' : ''}${s.collection} collection by GenQuartz. Up to ${SIZES.at(-1)}; ${THICKNESS.replace(/ mm/g, '').replace(' · ', ' and ')} mm thick.`;
+  if (!ABOUT[s.id]) console.warn(`scripts/seo-slabs.mjs has no description for ${s.id}`);
   return shell({
     path: urlOf(s), type: 'product', image: `/share/${s.id}.jpg`,
     title: `${s.name} Quartz Slab${code} | GenQuartz`,
@@ -162,8 +164,8 @@ function slabPage(s) {
         <p class="eyebrow">${esc(s.collection)} collection${s.code ? ` · ${esc(s.code)}` : ''}</p>
         <h1>${esc(s.name)} <small>quartz slab</small></h1>
         ${tag ? `<p class="lead">${esc(tag)}.</p>` : ''}
-        <p>${esc(s.name)}${esc(code)} is an engineered quartz slab from the GenQuartz ${esc(s.collection)} collection, made by Levanto Quartz and supplied across India from Jaipur. It is used for ${USES}.</p>
-        <p>${esc(en[`col.${s.collection}`] || '')}</p>
+        ${ABOUT[s.id] ? `<p>${esc(ABOUT[s.id])}</p>` : ''}
+        <p>${esc(s.name)}${esc(code)} is part of the GenQuartz ${esc(s.collection)} collection, made by Levanto Quartz and supplied across India from Jaipur.</p>
         <dl class="specs">
           <div><dt>Code</dt><dd>${esc(s.code || 'On request')}</dd></div>
           <div><dt>Collection</dt><dd>${esc(s.collection)}</dd></div>
@@ -172,15 +174,11 @@ function slabPage(s) {
           <div><dt>Slab sizes</dt><dd>${SIZES.map(esc).join('<br />')}</dd></div>
           <div><dt>Price</dt><dd>On enquiry</dd></div>
         </dl>
-        <p class="actions"><a class="btn btn--accent" href="/?slab=${s.id}#enquire">Ask for samples and a quote</a><a class="btn btn--line" href="/?slab=${s.id}#slabs">See it in 3D</a></p>
+        <p class="actions"><a class="btn btn--accent" href="/#enquire=${s.id}">Ask for samples and a quote</a><a class="btn btn--line" href="/#slab=${s.id}">See it in 3D</a></p>
         <p class="small">Or call <a href="tel:${TEL}">${PHONE}</a>${hasWhatsApp ? ` · <a href="https://wa.me/91${CONFIG.whatsapp}?text=${encodeURIComponent(`Hi GenQuartz, I would like to know more about ${s.name}${code}.`)}">WhatsApp us</a>` : ''}.</p>
       </div>
     </article>
-    <section class="why">
-      <h2>Why quartz</h2>
-      <ul>${DIFF.map((k) => `<li><strong>${esc(en[`diff.${k}`])}.</strong> ${esc(en[`diff.${k}.d`])}</li>`).join('')}</ul>
-      <p>New to quartz? Read <a href="/guide/what-is-quartz">what a quartz slab is</a>, <a href="/guide/quartz-vs-granite-vs-marble">quartz vs granite vs marble</a> and <a href="/guide/quartz-care-and-cleaning">how to care for it</a>.</p>
-    </section>
+    <p class="why">Like every GenQuartz slab it is non-porous, so it needs no sealing and everyday stains wipe off. New to quartz? Read <a href="/guide/what-is-quartz">what a quartz slab is</a>, <a href="/guide/quartz-vs-granite-vs-marble">quartz vs granite vs marble</a> and <a href="/guide/quartz-care-and-cleaning">how to care for it</a>.</p>
     ${others.length ? `<section class="more"><h2>More from the ${esc(s.collection)} collection</h2><div class="cards">${others.map(card).join('')}</div></section>` : ''}`,
   });
 }
@@ -246,6 +244,8 @@ function llmsTxt() {
 - Range: ${slabs.length} designs in ${COLLECTIONS.length} collections (${COLLECTIONS.join(', ')})
 - Slab sizes: ${SIZES.join('; ')}
 - Thickness: ${THICKNESS.replace(' · ', ' and ')}
+- Warranty: 20 years (written terms on request)
+- Zero Silica range: quartz surfaces made without crystalline silica
 - Prices: not published online; quotes on enquiry
 - Location: ${CONFIG.address}, Rajasthan, India
 - Contact: ${PHONE}, ${CONFIG.email}, ${ORIGIN}/#enquire
